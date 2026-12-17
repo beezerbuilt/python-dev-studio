@@ -95,16 +95,18 @@
   @media (max-width:820px){.workspace{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
 
   /* Curriculum */
-  #learnWrap{display:grid;grid-template-columns:260px minmax(0,1fr);height:100%;min-height:0}
-  .learn-sidebar{overflow:auto;border-right:1px solid var(--line);padding:16px 12px;background:var(--panel)}
+  #learnWrap{display:grid;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:100%;min-height:0}
+  .learn-sidebar{overflow:auto;max-height:260px;border-bottom:1px solid var(--line);padding:12px 16px;background:linear-gradient(180deg,#131a2e,#10172a)}
   .learn-sidebar h4{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 6px 6px;font-weight:800}
   .sec-btn{width:100%;text-align:left;display:flex;gap:9px;align-items:center;padding:8px 9px;border:0;border-radius:8px;
     color:var(--muted);background:transparent;margin:2px 0;font-size:13px}
   .sec-btn:hover,.sec-btn.active{background:var(--panel-2);color:var(--text)}
   .sec-num{font-size:11px;color:#6b7aa0;width:18px;font-family:monospace;flex:none}
   .sec-check{margin-left:auto;font-size:11px;color:var(--good);font-weight:800}
-  .learn-progress{margin-top:16px;padding:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px}
-  .learn-main{overflow:auto;padding:24px clamp(16px,3vw,40px) 60px}
+  .learn-progress{margin:0 0 10px;padding:10px 12px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .learn-main{overflow:auto;padding:20px clamp(16px,3vw,40px) 60px}
+  .quest-map-title{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font-weight:900}.quest-map{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-color:#435477 transparent}.quest-node{position:relative;flex:0 0 176px;min-height:58px;border:1px solid var(--line);border-radius:12px;background:#0d1425;color:var(--muted);text-align:left;padding:8px 10px;transition:transform .15s,border-color .15s,background .15s}.quest-node:after{content:"→";position:absolute;right:-9px;top:17px;color:#52658e;z-index:1}.quest-node:last-child:after{display:none}.quest-node.unlocked{color:var(--text);cursor:pointer}.quest-node.unlocked:hover,.quest-node.current{border-color:var(--accent);background:linear-gradient(140deg,#1b2c4e,#111a2c);transform:translateY(-2px)}.quest-node.passed{border-color:#3d8d71}.quest-node.locked{opacity:.54;cursor:not-allowed}.quest-node small{display:block;color:var(--muted);font-size:10px}.quest-node strong{font-size:12px}.quest-node .level-stamp{float:right;color:var(--accent-2)}.quest-zone{display:inline-flex;color:var(--accent-2);font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;margin:9px 0 2px}
+  .quest-intro{padding:14px 16px;background:linear-gradient(100deg,rgba(79,157,255,.1),rgba(179,139,255,.08));border:1px solid #33446c;border-radius:12px;margin:10px 0}.quest-review{border-color:var(--accent-2)!important;background:rgba(255,209,102,.1)!important}.quest-challenge{border:1px solid #3c4f77;border-radius:16px;padding:18px;margin:18px 0;background:radial-gradient(circle at 100% 0,rgba(179,139,255,.12),transparent 35%),var(--panel);box-shadow:var(--shadow)}.quest-choice{display:block;width:100%;margin:8px 0;padding:11px 13px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--text);transition:.15s}.quest-choice:hover:not(:disabled){border-color:var(--accent);transform:translateX(3px)}.quest-choice.right{border-color:var(--good);background:rgba(104,219,165,.13)}.quest-choice.miss{border-color:var(--bad);background:rgba(255,125,145,.12)}.quest-hearts{letter-spacing:4px;color:#ff8ba1;font-size:19px}.quest-review-note{padding:12px;border-left:3px solid var(--accent-2);background:rgba(255,209,102,.1);border-radius:0 9px 9px 0}
   .learn-main h1{font-size:clamp(24px,4vw,34px);margin:6px 0 10px}
   .learn-eyebrow{color:var(--accent-2);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
   .lesson{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:16px 0;background:var(--panel)}
@@ -132,14 +134,14 @@
   @keyframes mascotFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}@keyframes iconBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes twinkle{from{opacity:.25;transform:translateY(2px)}to{opacity:.9;transform:translateY(-4px)}}@keyframes cardEnter{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes pop{50%{transform:scale(1.04)}}@keyframes nudge{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}@keyframes progressShimmer{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.arcade-mascot,.arcade-hero:after,.game-mode .game-icon,.game-progress span{animation:none}.game-card,.game-feedback{animation:none}.game-option,.game-mode{transition:none}}
   .order-bank,.order-answer{display:flex;gap:8px;flex-wrap:wrap;min-height:48px;padding:10px;border:1px dashed #435477;border-radius:10px;margin:10px 0}.order-chip{font-family:ui-monospace,Consolas,monospace}.arcade-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:rgba(255,209,102,.13);color:var(--accent-2);border-radius:999px;font-size:12px;font-weight:800;margin:4px}
   @media(max-width:820px){.arcade-hero{align-items:flex-start}.arcade-mascot{font-size:44px}}
-  @media (max-width:820px){#learnWrap{grid-template-columns:1fr}.learn-sidebar{display:none}}
+  @media (max-width:820px){#learnWrap{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.learn-sidebar{display:block;max-height:220px}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand"><div class="brand-badge">PY</div><div>PYTHON DEV <span>STUDIO</span></div></div>
   <nav>
-    <button class="tab active" data-view="learn">🎓 Curriculum</button>
+    <button class="tab active" data-view="learn">🗺️ Python Quest</button>
     <button class="tab" data-view="dict">📚 Vocabulary</button>
     <button class="tab" data-view="play">⌨️ Playground</button>
     <button class="tab" data-view="arcade">🕹️ Arcade</button>
@@ -387,65 +389,46 @@ const LESSONS = [
   {section:9,title:"Capstone: a tiny reading tracker",plain:"Combine functions, lists and dictionaries, JSON, files, and tests in a small program that records books you want to read.",why:"A small complete project helps connect individual lessons into a workflow you can extend later.",analogy:"You're building a pocket notebook with labeled entries that can be saved and opened again.",code:"import json\nfrom pathlib import Path\n\nFILE = Path(\"books.json\")\n\ndef load_books():\n    if FILE.exists():\n        return json.loads(FILE.read_text(encoding=\"utf-8\"))\n    return []\n\ndef add_book(books, title):\n    books.append({\"title\": title, \"read\": False})\n    return books\n\nbooks = add_book(load_books(), \"The Pragmatic Programmer\")\nFILE.write_text(json.dumps(books, indent=2), encoding=\"utf-8\")\nassert books[0][\"read\"] is False\nprint(FILE.read_text(encoding=\"utf-8\"))",lines:["load_books reads saved JSON, or returns an empty list for a first run.","add_book changes the list and returns it.","write_text saves the updated collection so it survives after the program closes.","The assertion is a simple check of the new entry.","This playground has a temporary file system; run the project locally to keep books.json on your PC."],mistakes:"Overwriting existing data without checking, or assuming the file is already present the first time.",fix:"Handle the first-run case, keep a backup while experimenting, and add validation before saving user input.",exercise:"Add a function to mark a book read, prevent duplicate titles, and add a test for each behavior. Then run it locally in a virtual environment.",expected:"You can add and update book entries, save them as JSON, and verify the behavior with checks."}
 ];
 
-let learnSection = 0;
-
-function getProgress(){ try { return JSON.parse(localStorage.getItem("pyStudioProgress") || "[]"); } catch { return []; } }
-function setProgress(arr){ localStorage.setItem("pyStudioProgress", JSON.stringify(arr)); }
-
+let selectedLevel = 0, questSession = null;
+function getQuestProgress(){try{return JSON.parse(localStorage.getItem("pyStudioQuest")||"{\"passed\":{},\"fails\":{}}")}catch{return {passed:{},fails:{}}}}
+function saveQuestProgress(p){localStorage.setItem("pyStudioQuest",JSON.stringify(p))}
+function levelUnlocked(i,p=getQuestProgress()){return i===0||!!p.passed[i-1]}
+function getLevelQuestions(i){const l=LESSONS[i],other=LESSONS.filter((_,n)=>n!==i);const pick=(arr,n)=>arr.filter(Boolean).filter((x,k,a)=>a.indexOf(x)===k).sort(()=>Math.random()-.5).slice(0,n);
+  const make=(prompt,answer,distractors,why)=>({prompt,answer,options:pick([answer,...distractors],3).sort(()=>Math.random()-.5),why});
+  return [
+    make(`Which description best explains “${l.title}”?`,l.plain,other.map(x=>x.plain),l.why),
+    make("Which statement about this lesson is accurate?",l.lines[0],other.flatMap(x=>x.lines),l.lines.join(" ")),
+    make(`A common mistake is: ${l.mistakes} What should you do?`,l.fix,other.map(x=>x.fix),l.fix)
+  ];
+}
 function renderLearnSidebar(){
-  const done = getProgress();
-  const secHtml = CURRICULUM_SECTIONS.map((s, i) => {
-    const secLessons = LESSONS.map((l, li) => ({ ...l, li })).filter(l => l.section === i);
-    const allDone = secLessons.length > 0 && secLessons.every(l => done.includes(l.li));
-    return `<button class="sec-btn${i === learnSection ? " active" : ""}" data-sec="${i}"><span class="sec-num">${String(i + 1).padStart(2, "0")}</span><span>${esc(s[0])}</span>${allDone ? '<span class="sec-check">✓</span>' : ""}</button>`;
-  }).join("");
-  const pct = Math.round(done.length / LESSONS.length * 100);
-  $("#learnSidebar").innerHTML = `<h4>Curriculum</h4>${secHtml}<div class="learn-progress"><strong>${pct}%</strong> <span class="muted" style="font-size:11px">${done.length} / ${LESSONS.length} lessons</span><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
-  $$("#learnSidebar .sec-btn").forEach(b => b.onclick = () => { learnSection = +b.dataset.sec; renderLearn(); });
+  const p=getQuestProgress(),passed=Object.keys(p.passed||{}).filter(k=>p.passed[k]).length,pct=Math.round(passed/LESSONS.length*100);
+  const zones=CURRICULUM_SECTIONS.map((s,si)=>{const nodes=LESSONS.map((l,i)=>({...l,i})).filter(l=>l.section===si);if(!nodes.length)return "";return `<div class="quest-zone">${esc(s[0])}</div><div class="quest-map">${nodes.map(l=>{const open=levelUnlocked(l.i,p),done=!!p.passed[l.i],stars=p.stars?.[l.i]||0;return `<button class="quest-node ${open?"unlocked":"locked"} ${done?"passed":""} ${l.i===selectedLevel?"current":""}" data-level="${l.i}" ${open?"":"disabled"}><span class="level-stamp">${done?"⭐".repeat(Math.max(1,stars)):open?"🔓":"🔒"}</span><small>LEVEL ${String(l.i+1).padStart(2,"0")}</small><strong>${esc(l.title)}</strong></button>`}).join("")}</div>`}).join("");
+  $("#learnSidebar").innerHTML=`<div class="learn-progress"><strong>🗺️ Python Quest</strong><span>${passed} / ${LESSONS.length} levels passed</span><div class="progress-track" style="flex:1;min-width:100px"><div class="progress-fill" style="width:${pct}%"></div></div><strong>${pct}%</strong></div><div class="quest-map-title">Choose an unlocked level <span class="muted" style="font-size:12px;font-weight:500">Pass its gate to open the next one</span></div>${zones}`;
+  $$("#learnSidebar [data-level]").forEach(b=>b.onclick=()=>{if(!b.disabled){selectedLevel=+b.dataset.level;questSession=null;renderLearn()}})
 }
-
-function lessonCard(l, i){
-  const done = getProgress().includes(i);
-  return `<article class="lesson">
-    <div class="lesson-head"><h3>${esc(l.title)}</h3></div>
-    <div class="lesson-body">
-      <h4>What is it?</h4><p>${esc(l.plain)}</p>
-      <h4>Why it matters</h4><p>${esc(l.why)}</p>
-      <div class="analogy"><strong>Everyday analogy:</strong> ${esc(l.analogy)}</div>
-      <h4>Example</h4><pre>${esc(l.code)}</pre>
-      <h4>Line by line</h4><ul>${l.lines.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-      <h4>Common mistake</h4><p>${esc(l.mistakes)}</p>
-      <h4>How to fix it</h4><p>${esc(l.fix)}</p>
-      <h4>Try it yourself</h4><p>${esc(l.exercise)}</p>
-      <div class="analogy"><strong>Expected result:</strong> ${esc(l.expected)}</div>
-      <div class="lesson-actions">
-        <button class="btn primary" data-practice="${i}">Practice in Playground ↗</button>
-        <label><input type="checkbox" data-done="${i}" ${done ? "checked" : ""}> Mark complete</label>
-      </div>
-    </div>
-  </article>`;
+function lessonCard(l,i){
+  const p=getQuestProgress(),fails=p.fails?.[i]||0,done=!!p.passed[i],review=fails>=2&&!done;
+  return `<div class="learn-eyebrow">LEVEL ${String(i+1).padStart(2,"0")} • ${esc(CURRICULUM_SECTIONS[l.section][0])}</div><h1>${esc(l.title)}</h1><p class="muted">${esc(CURRICULUM_SECTIONS[l.section][1])} · Complete this lesson, then pass its gate to unlock the next level.</p>${review?`<div class="quest-review-note"><strong>🔎 Review mission</strong><p>You’ve tried this gate ${fails} times. Revisit the example and “How to fix it” below, then give it another go. Learning tricky ideas can take a few tries.</p></div>`:""}<article class="lesson"><div class="lesson-body">
+      <h4>What is it?</h4><p>${esc(l.plain)}</p><h4>Why it matters</h4><p>${esc(l.why)}</p><div class="analogy"><strong>Everyday analogy:</strong> ${esc(l.analogy)}</div><h4>Example</h4><pre>${esc(l.code)}</pre><h4>Line by line</h4><ul>${l.lines.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><h4>Common mistake</h4><p>${esc(l.mistakes)}</p><h4>How to fix it</h4><p>${esc(l.fix)}</p><h4>Try it yourself</h4><p>${esc(l.exercise)}</p><div class="analogy"><strong>Expected result:</strong> ${esc(l.expected)}</div><div class="lesson-actions"><button class="btn" data-practice="${i}">Practice in Playground ↗</button><button class="btn primary" data-start-gate="${i}">${done?"Replay level gate":"Start level gate →"}</button>${done?'<span class="arcade-badge">✅ Level passed</span>':""}</div>
+    </div></article><div id="questGate"></div>`;
 }
-
-function renderLearn(){
-  const s = CURRICULUM_SECTIONS[learnSection];
-  const ls = LESSONS.map((l, i) => ({ ...l, i })).filter(l => l.section === learnSection);
-  $("#learnMain").innerHTML = `<div class="learn-eyebrow">SECTION ${String(learnSection + 1).padStart(2, "0")} / ${CURRICULUM_SECTIONS.length}</div><h1>${esc(s[0])}</h1><p class="muted">${esc(s[1])}</p>${ls.map(l => lessonCard(l, l.i)).join("")}`;
-  $$("#learnMain [data-practice]").forEach(b => b.onclick = () => {
-    const l = LESSONS[+b.dataset.practice];
-    $("#code").value = l.code;
-    $$(".tab").forEach(x => x.classList.toggle("active", x.dataset.view === "play"));
-    $$(".view").forEach(v => v.classList.toggle("active", v.id === "playView"));
-  });
-  $$("#learnMain [data-done]").forEach(cb => cb.onchange = () => {
-    const i = +cb.dataset.done;
-    let done = getProgress();
-    done = cb.checked ? [...new Set([...done, i])] : done.filter(x => x !== i);
-    setProgress(done);
-    renderLearnSidebar();
-  });
-  renderLearnSidebar();
-  $("#learnMain").scrollTop = 0;
+function renderGate(){const host=$("#questGate"),p=getQuestProgress(),l=LESSONS[selectedLevel];if(!questSession){host.innerHTML="";return}if(questSession.result){const pass=questSession.score===3;if(pass){p.passed[selectedLevel]=true;p.stars=p.stars||{};p.stars[selectedLevel]=questSession.attempts===1?3:2;delete p.fails[selectedLevel];saveQuestProgress(p);renderLearnSidebar();}
+    else{p.fails=p.fails||{};p.fails[selectedLevel]=(p.fails[selectedLevel]||0)+1;saveQuestProgress(p);renderLearnSidebar();}
+    const next=selectedLevel+1,canNext=pass&&next<LESSONS.length;host.innerHTML=`<div class="quest-challenge ${pass?"":"quest-review"}"><div class="learn-eyebrow">LEVEL GATE • ${pass?"CLEARED":"NOT YET"}</div><h2>${pass?"🏆 Gate cleared!":"🧭 Keep training"}</h2><div class="quest-hearts">${"❤️".repeat(questSession.score)}${"🤍".repeat(3-questSession.score)}</div><p>${pass?`You passed all 3 checks and earned ${questSession.attempts===1?"3":"2"} stars.`:`You got ${questSession.score} of 3 correct. Review the highlighted lesson and try again.`}</p>${canNext?`<button class="btn primary" data-next-level="${next}">Continue to Level ${next+1} →</button>`:pass?"<div class=\"analogy\">🎉 You finished the whole Python Quest!</div>":`<button class="btn primary" data-retry-gate>Try the gate again</button>`}</div>`;return;}
+  const q=questSession.questions[questSession.index],n=questSession.index+1;host.innerHTML=`<div class="quest-challenge"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="learn-eyebrow">LEVEL GATE • CHECK ${n} OF 3</div><span class="arcade-points">⭐ ${questSession.score} / 3</span></div><div class="game-progress"><span style="width:${Math.round(n/3*100)}%"></span></div><h2>${esc(q.prompt)}</h2><div class="game-options">${q.options.map((o,j)=>`<button class="quest-choice" data-gate-choice="${j}">${esc(o)}</button>`).join("")}</div><div id="gateFeedback"></div></div>`;
 }
+function renderLearn(){const l=LESSONS[selectedLevel];$("#learnMain").innerHTML=lessonCard(l,selectedLevel);renderLearnSidebar();renderGate();
+  $$("#learnMain [data-practice]").forEach(b=>b.onclick=()=>{$("#code").value=LESSONS[+b.dataset.practice].code;$$('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view==='play'));$$('.view').forEach(v=>v.classList.toggle('active',v.id==='playView'))});
+  $("#learnMain").scrollTop=0;
+}
+$("#learnMain").addEventListener("click",e=>{
+  const start=e.target.closest("[data-start-gate]");if(start){const p=getQuestProgress();questSession={level:selectedLevel,questions:getLevelQuestions(selectedLevel),index:0,score:0,attempts:(p.fails?.[selectedLevel]||0)+1,result:false};renderGate();$("#questGate").scrollIntoView({behavior:"smooth",block:"nearest"});return}
+  const choice=e.target.closest("[data-gate-choice]");if(choice&&questSession&&!questSession.result){const q=questSession.questions[questSession.index],good=q.options[+choice.dataset.gateChoice]===q.answer;if(good)questSession.score++;$$("[data-gate-choice]").forEach((b,j)=>{b.disabled=true;if(q.options[j]===q.answer)b.classList.add("right");else if(b===choice)b.classList.add("miss")});$("#gateFeedback").innerHTML=`<div class="game-feedback ${good?"good":"try"}"><strong>${good?"Correct!":"Not quite—here’s the clue."}</strong><br>${esc(q.why)}</div><button class="btn primary" data-gate-next>${questSession.index===2?"See gate result":"Next check →"}</button>`;return}
+  if(e.target.closest("[data-gate-next]")){if(questSession.index<2)questSession.index++;else questSession.result=true;renderGate();return}
+  if(e.target.closest("[data-retry-gate]")){questSession=null;const b=$(`[data-start-gate="${selectedLevel}"]`);if(b)b.click();return}
+  const next=e.target.closest("[data-next-level]");if(next){selectedLevel=+next.dataset.nextLevel;questSession=null;renderLearn()}
+});
 
 renderLearn();
 
