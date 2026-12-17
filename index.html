@@ -119,6 +119,16 @@
   .lesson-body li{margin:4px 0}
   .lesson-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);align-items:center}
   .lesson-actions label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px}
+  /* Python Arcade */
+  #arcadeWrap{max-width:1120px;margin:auto;padding:24px 18px 60px}
+  .arcade-hero{padding:24px;border:1px solid #33446c;border-radius:18px;background:radial-gradient(circle at 88% 12%,rgba(255,209,102,.2),transparent 32%),linear-gradient(135deg,#172344,#11182c);display:flex;gap:20px;align-items:center;justify-content:space-between}
+  .arcade-hero h1{font-size:clamp(27px,4vw,38px);margin:4px 0}.arcade-hero p{margin:0;color:#cbd7ef;max-width:650px}
+  .arcade-mascot{font-size:64px;filter:drop-shadow(0 8px 18px rgba(255,209,102,.18))}
+  .arcade-stats{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.arcade-stat{padding:10px 14px;border:1px solid var(--line);background:var(--panel);border-radius:12px;color:var(--muted)}.arcade-stat strong{color:var(--text);font-size:17px;margin-right:5px}
+  .game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px;margin:16px 0}.game-mode{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:15px;border-radius:14px;text-align:left}.game-mode:hover,.game-mode.selected{border-color:var(--accent);background:var(--panel-2);box-shadow:0 0 0 1px var(--accent)}.game-mode .game-icon{font-size:24px}.game-mode strong{display:block;margin:5px 0}.game-mode small{color:var(--muted)}
+  .game-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:14px;box-shadow:var(--shadow)}.game-card h2{margin:3px 0 10px}.game-prompt{font-size:16px;color:#dce7fb}.game-code{background:#070b14;border:1px solid #223050;padding:14px;border-radius:10px;color:#9cf2d8;white-space:pre-wrap;overflow:auto;font:13px/1.65 ui-monospace,Consolas,monospace}.game-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:15px 0}.game-option{border:1px solid var(--line);background:var(--panel-2);color:var(--text);padding:11px 13px;border-radius:10px;text-align:left}.game-option:hover{border-color:var(--accent)}.game-option.correct{border-color:var(--good);background:rgba(104,219,165,.12)}.game-option.wrong{border-color:var(--bad);background:rgba(255,125,145,.12)}.game-feedback{padding:12px;border-radius:10px;margin:12px 0;background:rgba(79,157,255,.1);color:#dcecff}.game-feedback.good{border-left:3px solid var(--good)}.game-feedback.try{border-left:3px solid var(--accent-2)}.game-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.game-progress{height:8px;background:#080d19;border-radius:99px;overflow:hidden;margin:12px 0}.game-progress span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--good));transition:width .25s}
+  .order-bank,.order-answer{display:flex;gap:8px;flex-wrap:wrap;min-height:48px;padding:10px;border:1px dashed #435477;border-radius:10px;margin:10px 0}.order-chip{font-family:ui-monospace,Consolas,monospace}.arcade-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:rgba(255,209,102,.13);color:var(--accent-2);border-radius:999px;font-size:12px;font-weight:800;margin:4px}
+  @media(max-width:820px){.arcade-hero{align-items:flex-start}.arcade-mascot{font-size:44px}}
   @media (max-width:820px){#learnWrap{grid-template-columns:1fr}.learn-sidebar{display:none}}
 </style>
 </head>
@@ -129,6 +139,7 @@
     <button class="tab active" data-view="learn">🎓 Curriculum</button>
     <button class="tab" data-view="dict">📚 Vocabulary</button>
     <button class="tab" data-view="play">⌨️ Playground</button>
+    <button class="tab" data-view="arcade">🕹️ Arcade</button>
   </nav>
   <div class="pystatus"><span class="dot" id="pyDot"></span><span id="pyStatusText">Starting Python…</span></div>
 </header>
@@ -184,6 +195,16 @@
         <h4>SNIPPETS — click to insert at cursor</h4>
         <div class="snippet-row" id="snippetRow"></div>
       </div>
+    </div>
+  </section>
+
+  <section class="view" id="arcadeView">
+    <div id="arcadeWrap">
+      <div class="arcade-hero"><div><div class="learn-eyebrow">PLAY • PRACTICE • LEVEL UP</div><h1>Python Arcade</h1><p>Short, friendly rounds to help Python stick. Predict what code prints, spot the bug, build a line of code, or help Pixel solve a tiny quest. Misses are clues, not penalties.</p></div><div class="arcade-mascot" aria-hidden="true">🦊</div></div>
+      <div class="arcade-stats"><div class="arcade-stat"><strong id="arcadeXp">0</strong> XP</div><div class="arcade-stat"><strong id="arcadeStreak">0</strong> best streak</div><div class="arcade-stat"><strong id="arcadePlayed">0</strong> rounds played</div><div class="arcade-stat" id="arcadeBadges"></div></div>
+      <h2>Pick a game</h2>
+      <div class="game-grid" id="gameModes"></div>
+      <div id="gameArea"></div>
     </div>
   </section>
 </main>
@@ -424,6 +445,65 @@ function renderLearn(){
 }
 
 renderLearn();
+
+/* ---------- PYTHON ARCADE ---------- */
+const ARCADE_GAMES = {
+  predict:{icon:"🔮",title:"Predict the output",sub:"Read a tiny snippet and guess what it prints.",questions:[
+    {prompt:"What does this print?",code:"snack = \"taco\"\nprint(snack.upper())",options:["taco","TACO","Snack"],answer:1,why:"upper() returns a capitalized copy of the text, so taco becomes TACO."},
+    {prompt:"What number appears?",code:"total = 0\nfor n in range(1, 4):\n    total += n\nprint(total)",options:["3","6","10"],answer:1,why:"range(1, 4) gives 1, 2, 3. Adding them gives 6."},
+    {prompt:"What is printed?",code:"pets = [\"cat\", \"dog\"]\nprint(pets[0])",options:["cat","dog","0"],answer:0,why:"List positions start at zero. pets[0] is the first item: cat."},
+    {prompt:"What does this f-string show?",code:"name = \"Mia\"\nprint(f\"Hi, {name}!\")",options:["Hi, name!","Hi, Mia!","{Mia}"],answer:1,why:"The f before the quote tells Python to fill in the value inside braces."}
+  ]},
+  bug:{icon:"🕵️",title:"Find the bug",sub:"Choose the fix that makes the code work.",questions:[
+    {prompt:"Why does Python complain here?",code:"if score > 10\n    print(\"Level up!\")",options:["The if line needs a colon at the end.","print must be uppercase.","score must be text."],answer:0,why:"Python uses a colon to start an indented if block: if score > 10:"},
+    {prompt:"The code raises NameError. What should be fixed?",code:"player = \"Kai\"\nprint(Player)",options:["Change Player to player; names are case-sensitive.","Put a comma after player.","Use print = player."],answer:0,why:"Python treats player and Player as two different names. Match the capitalization."},
+    {prompt:"This raises KeyError. Which fix is safest?",code:"score = {\"Kai\": 8}\nprint(score[\"Mia\"])",options:["Use score.get(\"Mia\", 0)","Use score(\"Mia\")","Rename the dictionary to list"],answer:0,why:"Mia is not a key yet. get(key, fallback) returns 0 instead of crashing."},
+    {prompt:"Why does this TypeError happen?",code:"age = \"12\"\nprint(age + 1)",options:["Text and a number cannot be added directly.","age cannot be a variable name.","print only works with text."],answer:0,why:"Convert numeric text first: int(age) + 1."}
+  ]},
+  build:{icon:"🧩",title:"Build the code",sub:"Tap the lines in the right order to make a working program.",questions:[
+    {prompt:"Put these lines in order to greet Sam.",lines:["name = \"Sam\"","greeting = f\"Hi, {name}!\"","print(greeting)"],why:"Create the value first, build the greeting using it, then print the result."},
+    {prompt:"Make a loop print 0, 1, and 2.",lines:["for number in range(3):","    print(number)"],why:"The loop header comes first. Its indented body runs for each number."},
+    {prompt:"Make a function and then use it.",lines:["def double(number):","    return number * 2","print(double(4))"],why:"Define the function and its indented return before calling it."},
+    {prompt:"Create a list, add a fruit, and show the list.",lines:["fruits = [\"apple\"]","fruits.append(\"pear\")","print(fruits)"],why:"Start with the list, append the new item, and print the updated list."}
+  ]},
+  quest:{icon:"🗺️",title:"Tiny coding quests",sub:"Help Pixel solve a small problem with one good line.",questions:[
+    {prompt:"Pixel wants to keep only even numbers. Which line makes the list?",code:"numbers = [1, 2, 3, 4]\n???",options:["evens = [n for n in numbers if n % 2 == 0]","evens = numbers + 2","evens = numbers[even]"],answer:0,why:"The comprehension checks each n and keeps it only when its remainder after division by 2 is zero.",questCode:"numbers = [1, 2, 3, 4]\nevens = [n for n in numbers if n % 2 == 0]\nprint(evens)"},
+    {prompt:"Pixel needs to save a score as JSON text. Which code does that?",code:"import json\nscore = {\"points\": 12}\n???",options:["saved = json.dumps(score)","saved = json.loads(score)","saved = score.json()"],answer:0,why:"dumps converts Python data into JSON text. loads does the reverse.",questCode:"import json\nscore = {\"points\": 12}\nsaved = json.dumps(score)\nprint(saved)"},
+    {prompt:"Pixel wants to safely read a missing name from a dictionary. Which line helps?",code:"player = {\"name\": \"Pixel\"}\n???",options:["print(player.get(\"lives\", 3))","print(player[3])","print(player.get[\"lives\"])"],answer:0,why:"get(key, default) returns the fallback 3 if lives is not in the dictionary.",questCode:"player = {\"name\": \"Pixel\"}\nprint(player.get(\"lives\", 3))"},
+    {prompt:"Pixel wants a function that converts minutes to seconds. Which return is right?",code:"def to_seconds(minutes):\n    ???",options:["return minutes * 60","print(minutes + 60)","return 60 / minutes"],answer:0,why:"Each minute contains 60 seconds, so multiply the minutes by 60.",questCode:"def to_seconds(minutes):\n    return minutes * 60\n\nprint(to_seconds(3))"}
+  ]}
+};
+function arcadeProgress(){try{return JSON.parse(localStorage.getItem("pyStudioArcade")||"{}")}catch{return {}}}
+let arcadeData=arcadeProgress(), arcadeMode="predict", arcadeIndex=0, arcadeAnswered=false, buildBank=[], buildAnswer=[];
+function saveArcade(){localStorage.setItem("pyStudioArcade",JSON.stringify(arcadeData));renderArcadeStats()}
+function renderArcadeStats(){const xp=arcadeData.xp||0, streak=arcadeData.bestStreak||0, played=arcadeData.played||0; $("#arcadeXp").textContent=xp;$("#arcadeStreak").textContent=streak;$("#arcadePlayed").textContent=played;const b=[];if(xp>=10)b.push("🌱 First steps");if(xp>=40)b.push("✨ Code explorer");if(xp>=100)b.push("🏆 Python pro");$("#arcadeBadges").innerHTML=b.length?b.map(x=>`<span class="arcade-badge">${x}</span>`).join(""):"🎯 Badges appear as you play";}
+function renderGameModes(){$("#gameModes").innerHTML=Object.entries(ARCADE_GAMES).map(([key,g])=>`<button class="game-mode${key===arcadeMode?" selected":""}" data-game-mode="${key}"><span class="game-icon">${g.icon}</span><strong>${g.title}</strong><small>${g.sub}</small></button>`).join("");}
+function renderArcade(){renderArcadeStats();renderGameModes();renderArcadeQuestion();}
+function renderArcadeQuestion(){const game=ARCADE_GAMES[arcadeMode],q=game.questions[arcadeIndex%game.questions.length],area=$("#gameArea");arcadeAnswered=false;buildBank=[];buildAnswer=[];let challenge="";
+  if(arcadeMode==="build"){
+    buildBank=q.lines.map((_,i)=>i).sort(()=>Math.random()-.5);
+    challenge=`<p class="game-prompt">${esc(q.prompt)}</p><h4>Tap the code lines in order</h4><div class="order-answer" id="orderAnswer"></div><div class="order-bank" id="orderBank">${buildBank.map(i=>`<button class="btn order-chip" data-line="${i}">${esc(q.lines[i])}</button>`).join("")}</div><div class="game-controls"><button class="btn primary" data-check-order>Check my code</button><button class="btn" data-reset-order>Start over</button></div>`;
+  }else{
+    challenge=`<p class="game-prompt">${esc(q.prompt)}</p>${q.code?`<pre class="game-code">${esc(q.code)}</pre>`:""}<div class="game-options">${q.options.map((o,i)=>`<button class="game-option" data-answer="${i}">${esc(o)}</button>`).join("")}</div>`;
+  }
+  area.innerHTML=`<div class="game-card"><div class="learn-eyebrow">${game.icon} ${esc(game.title)} • ROUND ${arcadeIndex+1}</div><div class="game-progress"><span style="width:${Math.round((arcadeIndex%game.questions.length+1)/game.questions.length*100)}%"></span></div><h2>${esc(q.prompt)}</h2>${challenge}<div id="gameResult"></div><div class="game-controls" id="gameContinue"></div></div>`;
+}
+function finishArcadeAnswer(correct,selected){if(arcadeAnswered)return;arcadeAnswered=true;const game=ARCADE_GAMES[arcadeMode],q=game.questions[arcadeIndex%game.questions.length];arcadeData.played=(arcadeData.played||0)+1;arcadeData.currentStreak=correct?(arcadeData.currentStreak||0)+1:0;arcadeData.bestStreak=Math.max(arcadeData.bestStreak||0,arcadeData.currentStreak);arcadeData.xp=(arcadeData.xp||0)+(correct?10:2);saveArcade();
+  if(arcadeMode!=="build"){$$("[data-answer]").forEach(b=>{b.disabled=true;if(+b.dataset.answer===q.answer)b.classList.add("correct");else if(+b.dataset.answer===selected)b.classList.add("wrong")})}
+  const result=$("#gameResult");result.innerHTML=`<div class="game-feedback ${correct?"good":"try"}"><strong>${correct?"🎉 You got it! +10 XP":"💡 Good try! +2 XP for practicing"}</strong><br>${esc(q.why)}</div>${q.questCode?`<button class="btn" data-try-quest>▶ Try this code in Playground</button>`:""}`;
+  $("#gameContinue").innerHTML=`<button class="btn primary" data-next-game>${arcadeIndex%game.questions.length===game.questions.length-1?"Play again":"Next round →"}</button>`;
+}
+$("#gameModes").addEventListener("click",e=>{const b=e.target.closest("[data-game-mode]");if(!b)return;arcadeMode=b.dataset.gameMode;arcadeIndex=0;renderArcade()});
+$("#gameArea").addEventListener("click",e=>{
+  const next=e.target.closest("[data-next-game]");if(next){arcadeIndex++;renderArcadeQuestion();return}
+  const pick=e.target.closest("[data-answer]");if(pick){const q=ARCADE_GAMES[arcadeMode].questions[arcadeIndex%ARCADE_GAMES[arcadeMode].questions.length];finishArcadeAnswer(+pick.dataset.answer===q.answer,+pick.dataset.answer);return}
+  const line=e.target.closest("[data-line]");if(line){const idx=+line.dataset.line;buildAnswer.push(idx);buildBank=buildBank.filter(x=>x!==idx);const q=ARCADE_GAMES.build.questions[arcadeIndex%ARCADE_GAMES.build.questions.length];$("#orderAnswer").innerHTML=buildAnswer.map((n,i)=>`<button class="btn order-chip" data-remove-line="${i}">${esc(q.lines[n])} ×</button>`).join("");line.remove();return}
+  const remove=e.target.closest("[data-remove-line]");if(remove){const pos=+remove.dataset.removeLine,idx=buildAnswer.splice(pos,1)[0];buildBank.push(idx);const q=ARCADE_GAMES.build.questions[arcadeIndex%ARCADE_GAMES.build.questions.length];$("#orderAnswer").innerHTML=buildAnswer.map((n,i)=>`<button class="btn order-chip" data-remove-line="${i}">${esc(q.lines[n])} ×</button>`).join("");$("#orderBank").innerHTML=buildBank.map(i=>`<button class="btn order-chip" data-line="${i}">${esc(q.lines[i])}</button>`).join("");return}
+  if(e.target.closest("[data-reset-order]")){renderArcadeQuestion();return}
+  if(e.target.closest("[data-check-order]")){const q=ARCADE_GAMES.build.questions[arcadeIndex%ARCADE_GAMES.build.questions.length];const correct=buildAnswer.join(",")===q.lines.map((_,i)=>i).join(",");finishArcadeAnswer(correct);return}
+  if(e.target.closest("[data-try-quest]")){const q=ARCADE_GAMES.quest.questions[arcadeIndex%ARCADE_GAMES.quest.questions.length];$("#code").value=q.questCode;$$('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view==='play'));$$('.view').forEach(v=>v.classList.toggle('active',v.id==='playView'));return}
+});
+renderArcade();
 
 /* ---------- PLAYGROUND ---------- */
 const EXAMPLES = {
