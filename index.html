@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Python Dev Studio — Vocabulary &amp; Playground</title>
+<style>
+  :root{
+    --bg:#0b0f1c; --panel:#131a2e; --panel-2:#1a2440; --line:#273554;
+    --text:#f0f4ff; --muted:#9eb0cf; --accent:#4f9dff; --accent-2:#ffd166;
+    --good:#68dba5; --bad:#ff7d91; --shadow:0 18px 50px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer}
+  header.top{height:60px;display:flex;align-items:center;gap:12px;padding:0 16px;
+    background:linear-gradient(180deg,#101728,#0c1222);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:900;letter-spacing:.03em;white-space:nowrap}
+  .brand-badge{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    color:#0b0f1c;display:grid;place-items:center;font-weight:900}
+  .brand span{color:var(--accent-2)}
+  nav{display:flex;gap:6px;margin-left:6px;background:#0a0f1e;padding:4px;border-radius:12px;border:1px solid var(--line)}
+  .tab{border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:9px;font-weight:700;font-size:13px}
+  .tab:hover{color:var(--text);background:rgba(255,255,255,.05)}
+  .tab.active{background:var(--accent);color:#06101f;box-shadow:0 4px 14px rgba(79,157,255,.35)}
+  .pystatus{margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--bad)}
+  .dot.ready{background:var(--good)}
+  main{height:calc(100% - 60px)}
+  .view{display:none;height:100%;overflow:auto}
+  .view.active{display:block}
+
+  /* Dictionary */
+  #dictWrap{max-width:1180px;margin:auto;padding:22px 18px 60px}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .search-box{flex:1;min-width:230px;position:relative}
+  .search-box input{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);
+    border-radius:10px;padding:10px 12px 10px 34px;outline:none}
+  .search-box input:focus{border-color:var(--accent)}
+  .search-box::before{content:"⌕";position:absolute;left:11px;top:3px;font-size:18px;color:var(--muted)}
+  .pills{display:flex;gap:6px;flex-wrap:wrap}
+  .pill{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:7px 13px;
+    border-radius:999px;font-size:12.5px;font-weight:700}
+  .pill:hover{border-color:var(--accent);color:var(--text)}
+  .pill.active{background:var(--accent);border-color:var(--accent);color:#06101f}
+  .count{color:var(--muted);font-size:12px;margin:10px 0;font-weight:600}
+  .dict-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,380px);gap:16px;align-items:start}
+  .term-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:9px}
+  .term-card{background:var(--panel);border:1px solid var(--line);padding:11px 12px;border-radius:11px;
+    text-align:left;display:flex;flex-direction:column;gap:4px}
+  .term-card:hover{border-color:var(--accent);background:var(--panel-2)}
+  .term-card.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .term-name{font-weight:700;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;color:#dce9ff}
+  .term-card small{color:var(--accent-2);font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+  .detail{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;
+    position:sticky;top:16px;box-shadow:var(--shadow)}
+  .detail-badge{display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;
+    padding:3px 10px;border-radius:999px;background:rgba(255,209,102,.14);color:var(--accent-2);margin-bottom:8px}
+  .detail h2{margin:0 0 10px;font-size:20px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#fff}
+  .detail-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:800;margin:13px 0 4px}
+  .detail p{margin:0;color:#dbe4f7;font-size:14px}
+  .analogy{background:rgba(79,157,255,.1);border-left:3px solid var(--accent);padding:9px 12px;border-radius:0 8px 8px 0;
+    margin-top:12px;font-size:13px;color:#dcecff}
+  .detail pre{white-space:pre-wrap;overflow:auto;background:#070b14;border:1px solid #223050;padding:11px 13px;
+    border-radius:9px;color:#8bf5d6;font-size:12.5px;margin:6px 0 10px}
+  .detail-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:var(--panel-2);color:var(--text);border-radius:9px;
+    padding:8px 12px;font-size:12.5px;font-weight:700}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#06101f}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  @media (max-width:820px){.dict-layout{grid-template-columns:1fr}.detail{position:static;order:-1}}
+
+  /* Playground */
+  #playWrap{height:100%;display:grid;grid-template-rows:44px 1fr 170px}
+  .toolbar{display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .toolbar .spacer{flex:1}
+  .toolbar select{background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:6px 8px}
+  .workspace{display:grid;grid-template-columns:1fr 1fr;min-height:0}
+  .editor-pane,.preview-pane{min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+  .pane-head{height:34px;flex:none;display:flex;align-items:center;padding:0 12px;font-size:11px;font-weight:800;
+    letter-spacing:.06em;color:var(--muted);background:var(--panel);border-bottom:1px solid var(--line)}
+  #code{flex:1;min-height:0;width:100%;resize:none;border:0;outline:0;background:#0a0e1b;color:#e9edfb;
+    font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;padding:12px 14px;white-space:pre;tab-size:4}
+  .out{flex:1;min-height:0;overflow:auto;padding:10px 12px;font:12.5px/1.6 ui-monospace,Consolas,monospace;
+    background:#0a0e1b;white-space:pre-wrap}
+  .out .err{color:var(--bad)}
+  .out .ok{color:var(--good)}
+.out .hint{color:var(--accent-2);padding:4px 0 8px}
+  .bottom{border-top:1px solid var(--line);background:var(--panel);overflow:auto;padding:10px 14px}
+  .bottom h4{margin:0 0 8px;font-size:11px;letter-spacing:.06em;color:var(--muted)}
+  .snippet-row{display:flex;gap:7px;flex-wrap:wrap}
+  @media (max-width:820px){.workspace{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
+
+  /* Curriculum */
+  #learnWrap{display:grid;grid-template-columns:260px minmax(0,1fr);height:100%;min-height:0}
+  .learn-sidebar{overflow:auto;border-right:1px solid var(--line);padding:16px 12px;background:var(--panel)}
+  .learn-sidebar h4{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 6px 6px;font-weight:800}
+  .sec-btn{width:100%;text-align:left;display:flex;gap:9px;align-items:center;padding:8px 9px;border:0;border-radius:8px;
+    color:var(--muted);background:transparent;margin:2px 0;font-size:13px}
+  .sec-btn:hover,.sec-btn.active{background:var(--panel-2);color:var(--text)}
+  .sec-num{font-size:11px;color:#6b7aa0;width:18px;font-family:monospace;flex:none}
+  .sec-check{margin-left:auto;font-size:11px;color:var(--good);font-weight:800}
+  .learn-progress{margin-top:16px;padding:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px}
+  .learn-main{overflow:auto;padding:24px clamp(16px,3vw,40px) 60px}
+  .learn-main h1{font-size:clamp(24px,4vw,34px);margin:6px 0 10px}
+  .learn-eyebrow{color:var(--accent-2);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+  .lesson{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:16px 0;background:var(--panel)}
+  .lesson-head{padding:14px 18px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.015)}
+  .lesson-head h3{margin:0;flex:1;font-size:16px}
+  .lesson-body{padding:4px 18px 18px;border-top:1px solid var(--line)}
+  .lesson-body h4{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:16px 0 5px}
+  .lesson-body p{margin:4px 0 10px;color:#d2dcef}
+  .lesson-body pre{overflow:auto;background:#070b14;border:1px solid #223050;border-radius:9px;padding:12px 14px;
+    color:#dfe8ff;font-size:12.5px;line-height:1.6;white-space:pre}
+  .lesson-body ul{margin:4px 0 10px;padding-left:20px;color:#c7d2ea;font-size:13px}
+  .lesson-body li{margin:4px 0}
+  .lesson-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);align-items:center}
+  .lesson-actions label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px}
+  @media (max-width:820px){#learnWrap{grid-template-columns:1fr}.learn-sidebar{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="brand-badge">PY</div><div>PYTHON DEV <span>STUDIO</span></div></div>
+  <nav>
+    <button class="tab active" data-view="learn">🎓 Curriculum</button>
+    <button class="tab" data-view="dict">📚 Vocabulary</button>
+    <button class="tab" data-view="play">⌨️ Playground</button>
+  </nav>
+  <div class="pystatus"><span class="dot" id="pyDot"></span><span id="pyStatusText">Starting Python…</span></div>
+</header>
+
+<main>
+  <section class="view active" id="learnView">
+    <div id="learnWrap">
+      <aside class="learn-sidebar" id="learnSidebar"></aside>
+      <div class="learn-main" id="learnMain"></div>
+    </div>
+  </section>
+
+  <section class="view" id="dictView">
+    <div id="dictWrap">
+      <div class="controls">
+        <div class="search-box"><input id="search" placeholder="Search terms, keywords, or example code…" autocomplete="off"></div>
+        <div class="pills" id="catPills"></div>
+      </div>
+      <div class="count" id="count"></div>
+      <div class="dict-layout">
+        <div class="term-list" id="termList"></div>
+        <aside class="detail" id="detail">
+          <span class="detail-badge">Quick guide</span>
+          <h2>Pick any term</h2>
+          <p>Click a card to see a plain-English definition, an everyday analogy, and runnable example code.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="playView">
+    <div id="playWrap">
+      <div class="toolbar">
+        <button class="btn primary" id="runBtn" disabled>▶ Run (Ctrl/Cmd+Enter)</button>
+        <button class="btn" id="clearOutBtn">Clear output</button>
+        <button class="btn" id="resetBtn">↺ Reset</button>
+        <span class="spacer"></span>
+        <select id="exampleSelect"><option value="">Load example…</option></select>
+        <button class="btn" id="saveBtn">💾 Save</button>
+        <select id="loadSelect"><option value="">Load saved…</option></select>
+      </div>
+      <div class="workspace">
+        <div class="editor-pane">
+          <div class="pane-head">CODE.PY</div>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+        </div>
+        <div class="preview-pane">
+          <div class="pane-head">OUTPUT</div>
+          <div class="out" id="out">Click Run once Python finishes loading above.</div>
+        </div>
+      </div>
+      <div class="bottom">
+        <h4>SNIPPETS — click to insert at cursor</h4>
+        <div class="snippet-row" id="snippetRow"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+function esc(s){return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+
+/* ---------- TAB SWITCHING ---------- */
+$$(".tab").forEach(b => b.addEventListener("click", () => {
+  $$(".tab").forEach(x => x.classList.toggle("active", x === b));
+  $$(".view").forEach(v => v.classList.toggle("active", v.id === b.dataset.view + "View"));
+}));
+
+/* ---------- VOCABULARY DATA ---------- */
+const TERMS = [
+  {term:"Variable", cat:"Basics", def:"A named reference to a value stored in memory.", analogy:"A labeled box you can put something in and swap out later.", ex:"age = 25\nname = \"Mo\"\nprint(age, name)"},
+  {term:"int / float", cat:"Basics", def:"int stores whole numbers; float stores decimal numbers.", analogy:"Whole marbles vs. marbles cut into fractions.", ex:"whole = 7        # int\ndecimal = 7.5    # float\nprint(whole / 2) # 3.5, division always returns a float"},
+  {term:"str", cat:"Basics", def:"A string: a sequence of text characters.", analogy:"A row of beads threaded together, each bead a character.", ex:"greeting = \"Hello\"\nprint(greeting + \", world!\")"},
+  {term:"bool", cat:"Basics", def:"A value that is either True or False.", analogy:"A light switch: on or off, nothing in between.", ex:"is_open = True\nprint(not is_open)"},
+  {term:"None", cat:"Basics", def:"A special value meaning 'no value' or 'nothing here'.", analogy:"An empty seat with a reserved sign — present, but holding nothing.", ex:"result = None\nif result is None:\n    print(\"Nothing yet\")"},
+  {term:"f-string", cat:"Basics", def:"A string prefixed with f that lets you embed expressions inside {}.", analogy:"A mail-merge template that fills in blanks automatically.", ex:"name = \"Avery\"\nscore = 91\nprint(f\"{name} scored {score}%\")"},
+  {term:"print()", cat:"Basics", def:"Displays text or values in the console/output.", analogy:"Speaking a thought out loud so others can hear it.", ex:"print(\"Running!\")"},
+  {term:"input()", cat:"Basics", def:"Pauses the program and waits for the user to type something, returning it as a string.", analogy:"A cashier waiting for you to answer a question before continuing.", ex:"# name = input(\"Your name: \")\n# In this playground there's no real keyboard,\n# so try printing a fixed value instead:\nname = \"Playground user\"\nprint(f\"Hi, {name}!\")"},
+  {term:"list", cat:"Data Structures", def:"An ordered, changeable collection of items.", analogy:"A numbered to-do list you can reorder, add to, or cross items off.", ex:"fruits = [\"apple\", \"pear\"]\nfruits.append(\"fig\")\nprint(fruits)"},
+  {term:"tuple", cat:"Data Structures", def:"An ordered collection of items that cannot be changed after creation.", analogy:"A sealed envelope of coordinates — the contents don't move once sealed.", ex:"point = (3, 4)\nx, y = point\nprint(x, y)"},
+  {term:"dict", cat:"Data Structures", def:"A collection of key-value pairs for fast lookup by key.", analogy:"A phonebook: look up a name (key) to get a number (value).", ex:"user = {\"name\": \"Lee\", \"age\": 30}\nprint(user[\"name\"])"},
+  {term:"set", cat:"Data Structures", def:"An unordered collection of unique items, with no duplicates.", analogy:"A guest list where every name only appears once, even if submitted twice.", ex:"nums = {1, 2, 2, 3}\nprint(nums)  # {1, 2, 3}"},
+  {term:"Slicing", cat:"Data Structures", def:"Grabbing a sub-section of a sequence using start:stop:step.", analogy:"Cutting a specific slice out of a loaf of bread.", ex:"letters = \"abcdef\"\nprint(letters[1:4])   # bcd\nprint(letters[::-1])  # fedcba"},
+  {term:"List comprehension", cat:"Data Structures", def:"A compact way to build a new list from an existing iterable in one line.", analogy:"An assembly line that transforms every item as it passes by.", ex:"squares = [n * n for n in range(5)]\nprint(squares)"},
+  {term:"Dict comprehension", cat:"Data Structures", def:"A compact way to build a dictionary from an iterable in one line.", analogy:"Stamping a label onto every item as it comes off the belt.", ex:"squares = {n: n * n for n in range(5)}\nprint(squares)"},
+  {term:"Unpacking", cat:"Data Structures", def:"Assigning multiple variables at once from a list, tuple, or iterable.", analogy:"Dealing out cards from a deck into separate hands in one motion.", ex:"a, b, c = [1, 2, 3]\nprint(a, b, c)"},
+  {term:"len()", cat:"Standard Library", def:"Returns how many items are in a sequence or collection.", analogy:"A tape measure for lists, strings, and dicts.", ex:"print(len(\"hello\"))\nprint(len([1, 2, 3]))"},
+  {term:"range()", cat:"Standard Library", def:"Generates a sequence of numbers, commonly used in loops.", analogy:"A numbered ticket dispenser that hands out one number at a time.", ex:"for i in range(3):\n    print(i)  # 0, 1, 2"},
+  {term:"enumerate()", cat:"Standard Library", def:"Loops over an iterable while also tracking the index of each item.", analogy:"Numbering items on a receipt as you scan them.", ex:"for i, fruit in enumerate([\"a\", \"b\"]):\n    print(i, fruit)"},
+  {term:"zip()", cat:"Standard Library", def:"Pairs up items from two or more iterables, position by position.", analogy:"Zipping together two rows of a spreadsheet, column by column.", ex:"names = [\"Ava\", \"Bo\"]\nages = [21, 34]\nfor n, a in zip(names, ages):\n    print(n, a)"},
+  {term:"map() / filter()", cat:"Standard Library", def:"map() applies a function to every item; filter() keeps only items passing a test.", analogy:"map is a transformer line; filter is a strainer that only lets some through.", ex:"nums = [1, 2, 3, 4]\ndoubled = list(map(lambda n: n * 2, nums))\nevens = list(filter(lambda n: n % 2 == 0, nums))\nprint(doubled, evens)"},
+  {term:"sorted()", cat:"Standard Library", def:"Returns a new sorted list from any iterable, without changing the original.", analogy:"Having a librarian hand you a sorted copy of a shelf of books.", ex:"nums = [5, 1, 4]\nprint(sorted(nums))\nprint(nums)  # original unchanged"},
+  {term:"json module", cat:"Standard Library", def:"Converts between Python objects and JSON text with json.dumps() and json.loads().", analogy:"A translator converting between two languages: Python objects and JSON text.", ex:"import json\ndata = {\"active\": True}\ntext = json.dumps(data)\nprint(text, json.loads(text))"},
+  {term:"datetime module", cat:"Standard Library", def:"Works with dates and times: creating, formatting, and comparing them.", analogy:"A wall calendar and clock combined into one toolkit.", ex:"from datetime import date\ntoday = date.today()\nprint(today.isoformat())"},
+  {term:"os / pathlib", cat:"Standard Library", def:"Modules for working with files, folders, and paths across operating systems.", analogy:"A universal map and set of keys for navigating any computer's file cabinets.", ex:"from pathlib import Path\np = Path(\"folder/file.txt\")\nprint(p.name, p.suffix)"},
+  {term:"Function (def)", cat:"Functions & OOP", def:"A reusable, named block of code that can take inputs and return a result.", analogy:"A vending machine: put in inputs, get a specific output back.", ex:"def add(a, b):\n    return a + b\nprint(add(2, 3))"},
+  {term:"*args / **kwargs", cat:"Functions & OOP", def:"Lets a function accept any number of positional (*args) or keyword (**kwargs) arguments.", analogy:"A catch-all basket at checkout that accepts any number of extra items.", ex:"def total(*nums, **labels):\n    print(sum(nums), labels)\ntotal(1, 2, 3, tax=\"included\")"},
+  {term:"lambda", cat:"Functions & OOP", def:"A small, unnamed function written in a single expression.", analogy:"A sticky note with a quick one-step instruction instead of a full manual.", ex:"square = lambda n: n * n\nprint(square(6))"},
+  {term:"Default arguments", cat:"Functions & OOP", def:"Parameters that take a preset value if the caller doesn't supply one.", analogy:"A coffee order that defaults to 'medium' unless you ask for a different size.", ex:"def greet(name, greeting=\"Hello\"):\n    print(f\"{greeting}, {name}!\")\ngreet(\"Sam\")"},
+  {term:"class", cat:"Functions & OOP", def:"A blueprint for creating objects that bundle data and behavior together.", analogy:"A cookie cutter used to stamp out many similarly-shaped cookies.", ex:"class Dog:\n    def __init__(self, name):\n        self.name = name\n    def bark(self):\n        return f\"{self.name} says Woof!\"\nprint(Dog(\"Rex\").bark())"},
+  {term:"self", cat:"Functions & OOP", def:"The first parameter of an instance method, referring to the specific object it was called on.", analogy:"Saying 'my own' when describing something that belongs to you specifically.", ex:"class Counter:\n    def __init__(self):\n        self.count = 0\n    def bump(self):\n        self.count += 1\nc = Counter()\nc.bump()\nprint(c.count)"},
+  {term:"__init__", cat:"Functions & OOP", def:"The constructor method that runs automatically when a new object is created.", analogy:"The setup checklist completed the moment a new employee starts.", ex:"class Point:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\np = Point(1, 2)\nprint(p.x, p.y)"},
+  {term:"Inheritance", cat:"Functions & OOP", def:"Lets a class reuse and extend the fields and methods of a parent class.", analogy:"A child inheriting traits from a parent, plus developing their own.", ex:"class Animal:\n    def speak(self):\n        return \"...\"\nclass Cat(Animal):\n    def speak(self):\n        return \"Meow\"\nprint(Cat().speak())"},
+  {term:"Generator / yield", cat:"Functions & OOP", def:"A function that produces a sequence of values lazily, one at a time, using yield.", analogy:"A vending machine that dispenses one item per request instead of dumping everything at once.", ex:"def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\nprint(list(countdown(3)))"},
+  {term:"Decorator", cat:"Functions & OOP", def:"A function that wraps another function to add behavior without changing its code.", analogy:"Gift-wrapping a present: the gift inside is unchanged, but it now has extra wrapping.", ex:"def shout(fn):\n    def wrapper():\n        return fn().upper()\n    return wrapper\n\n@shout\ndef greet():\n    return \"hello\"\nprint(greet())"},
+  {term:"Docstring", cat:"Functions & OOP", def:"A triple-quoted string placed right after a def or class to document what it does.", analogy:"The instruction label printed on the side of a product box.", ex:"def add(a, b):\n    \"\"\"Return the sum of a and b.\"\"\"\n    return a + b\nprint(add.__doc__)"},
+  {term:"Type hints", cat:"Functions & OOP", def:"Optional annotations that describe the expected types of variables and function signatures.", analogy:"Labels on storage bins showing what's meant to go inside, without physically locking it.", ex:"def add(a: int, b: int) -> int:\n    return a + b\nprint(add(2, 3))"},
+  {term:"if / elif / else", cat:"Basics", def:"Runs different blocks of code depending on which condition is true.", analogy:"A fork in the road with signs pointing to different paths.", ex:"score = 72\nif score >= 90:\n    print(\"A\")\nelif score >= 70:\n    print(\"B\")\nelse:\n    print(\"C\")"},
+  {term:"for loop", cat:"Basics", def:"Repeats a block of code once for each item in a sequence.", analogy:"Handing a flyer to every person in a line, one at a time.", ex:"for ch in \"abc\":\n    print(ch)"},
+  {term:"while loop", cat:"Basics", def:"Repeats a block of code as long as a condition stays true.", analogy:"Keep stirring the pot until the sauce thickens.", ex:"n = 3\nwhile n > 0:\n    print(n)\n    n -= 1"},
+  {term:"break / continue", cat:"Basics", def:"break exits a loop immediately; continue skips to the next iteration.", analogy:"break is leaving the race early; continue is skipping one lap but staying in the race.", ex:"for n in range(5):\n    if n == 2:\n        continue\n    if n == 4:\n        break\n    print(n)"},
+  {term:"global / nonlocal", cat:"Functions & OOP", def:"Lets a function modify a variable defined outside its own local scope.", analogy:"Getting permission to edit a shared whiteboard instead of your own private notepad.", ex:"count = 0\ndef bump():\n    global count\n    count += 1\nbump()\nprint(count)"},
+  {term:"try / except", cat:"Errors & Testing", def:"Runs risky code in try, and handles any error that occurs in except instead of crashing.", analogy:"A safety net under a trapeze artist.", ex:"try:\n    1 / 0\nexcept ZeroDivisionError as e:\n    print(\"Caught:\", e)"},
+  {term:"raise", cat:"Errors & Testing", def:"Manually triggers an exception when something invalid happens.", analogy:"Pulling the fire alarm yourself when you spot a real problem.", ex:"def set_age(age):\n    if age < 0:\n        raise ValueError(\"age can't be negative\")\n    return age\ntry:\n    set_age(-1)\nexcept ValueError as e:\n    print(e)"},
+  {term:"Exception", cat:"Errors & Testing", def:"The base class for all errors that can be raised and caught in Python.", analogy:"The general category 'problem' that specific kinds of problems belong to.", ex:"try:\n    int(\"not a number\")\nexcept Exception as e:\n    print(type(e).__name__, e)"},
+  {term:"assert", cat:"Errors & Testing", def:"Checks that a condition is true, raising AssertionError immediately if it isn't.", analogy:"A quality-control checkpoint that stops the line if something looks wrong.", ex:"def half(n):\n    assert n % 2 == 0, \"n must be even\"\n    return n // 2\nprint(half(10))"},
+  {term:"with statement", cat:"Errors & Testing", def:"A context manager that automatically sets up and cleans up a resource, like a file.", analogy:"A hotel room that locks and checks itself out automatically when you leave.", ex:"# Using StringIO to simulate file-like text in the browser:\nimport io\nwith io.StringIO(\"line1\\nline2\") as f:\n    for line in f:\n        print(line.strip())"},
+  {term:"PEP 8", cat:"Errors & Testing", def:"Python's official style guide covering naming, spacing, and formatting conventions.", analogy:"A shared house-style guide so every writer's work reads consistently.", ex:"# snake_case for variables and functions\nmax_retries = 3\ndef get_user_name():\n    return \"example\""},
+  {term:"__name__ == \"__main__\"", cat:"Errors & Testing", def:"A check that lets code run only when the file is executed directly, not when imported.", analogy:"A note that says 'only follow these steps if you're opening this file yourself.'", ex:"def main():\n    print(\"Running directly\")\n\nif __name__ == \"__main__\":\n    main()"}
+];
+
+const CATS = ["All", ...new Set(TERMS.map(t => t.cat))];
+let activeCat = "All", activeTerm = null;
+
+function renderPills(){
+  $("#catPills").innerHTML = CATS.map(c =>
+    `<button class="pill${c===activeCat?" active":""}" data-cat="${esc(c)}">${esc(c)}</button>`
+  ).join("");
+}
+
+function showDetail(t){
+  activeTerm = t;
+  const canTry = true;
+  $("#detail").innerHTML = `
+    <span class="detail-badge">${esc(t.cat)}</span>
+    <h2>${esc(t.term)}</h2>
+    <div class="detail-label">Plain-English definition</div>
+    <p>${esc(t.def)}</p>
+    <div class="analogy"><strong>Everyday analogy:</strong> ${esc(t.analogy)}</div>
+    <div class="detail-label">Example</div>
+    <pre>${esc(t.ex)}</pre>
+    <div class="detail-actions">
+      <button class="btn" id="copyTermBtn">Copy example</button>
+      <button class="btn primary" id="tryTermBtn">Run in Playground ↗</button>
+    </div>`;
+  $("#copyTermBtn").onclick = () => {
+    navigator.clipboard?.writeText(t.ex).then(() => {
+      $("#copyTermBtn").textContent = "Copied!";
+      setTimeout(() => $("#copyTermBtn").textContent = "Copy example", 1300);
+    });
+  };
+  $("#tryTermBtn").onclick = () => {
+    $("#code").value = t.ex;
+    $$(".tab").forEach(x => x.classList.toggle("active", x.dataset.view === "play"));
+    $$(".view").forEach(v => v.classList.toggle("active", v.id === "playView"));
+  };
+}
+
+function renderList(){
+  const q = $("#search").value.toLowerCase().trim();
+  const found = TERMS.filter(t =>
+    (activeCat === "All" || t.cat === activeCat) &&
+    (!q || (t.term + " " + t.def + " " + t.analogy + " " + t.ex).toLowerCase().includes(q))
+  );
+  $("#count").textContent = `${found.length} matching term${found.length === 1 ? "" : "s"}`;
+  $("#termList").innerHTML = found.map((t, i) =>
+    `<button class="term-card${activeTerm===t?" active":""}" data-i="${i}">
+       <span class="term-name">${esc(t.term)}</span><small>${esc(t.cat)}</small>
+     </button>`
+  ).join("") || "<p class='muted'>No matches. Try another keyword or category.</p>";
+  $$("#termList .term-card").forEach((btn, i) => btn.onclick = () => {
+    $$("#termList .term-card").forEach(x => x.classList.remove("active"));
+    btn.classList.add("active");
+    showDetail(found[i]);
+  });
+  if (!activeTerm && found.length) { showDetail(found[0]); $("#termList .term-card")?.classList.add("active"); }
+}
+
+$("#catPills").addEventListener("click", e => {
+  const p = e.target.closest(".pill");
+  if (!p) return;
+  activeCat = p.dataset.cat;
+  renderPills();
+  renderList();
+});
+$("#search").addEventListener("input", renderList);
+renderPills();
+renderList();
+
+const CURRICULUM_SECTIONS = [
+  ["Start Here", "Absolute beginner orientation"],
+  ["Variables & Data Types", "Storing and naming values"],
+  ["Strings & Text", "Working with text"],
+  ["Control Flow", "Making decisions and repeating actions"],
+  ["Data Structures", "Lists, dictionaries, tuples, and sets"],
+  ["Functions", "Reusable blocks of logic"],
+  ["Object-Oriented Programming", "Classes, objects, and inheritance"],
+  ["Error Handling", "Dealing with things going wrong"],
+  ["Modules & Next Steps", "Using Python's toolbox, and where to go next"],
+  ["Developer Tools: Python, Node & GitHub", "Install tools and run real projects on your PC"]
+];
+
+const LESSONS = [
+  {section:0,title:"What is Python, and how does code run?",plain:"Python is a programming language you write as plain text, which another program (the Python interpreter) reads and runs line by line.",why:"A language and a way to run it let you tell a computer exactly what to do, in a form that's readable by people too.",analogy:"Python is like a recipe, and the interpreter is the cook following it step by step, in order, from top to bottom.",code:"print(\"Hello, Python!\")\nprint(\"This line runs second.\")",lines:["print() displays a value.","The interpreter runs this file top to bottom, one line at a time.","Each print() call appears on its own line of output."],mistakes:"Expecting every line to run at once instead of in order, or forgetting that Python reads top to bottom.",fix:"Run the code and read the output in the order it appears \u2014 that's the order your lines executed.",exercise:"Add a third print() line with your name.",expected:"Three lines of output appear, in the order they were written."},
+  {section:1,title:"Variables and the basic types",plain:"A variable is a name that points to a value. Python's core types include int (whole numbers), float (decimals), str (text), and bool (True/False).",why:"Programs need to remember values \u2014 a score, a name, a total \u2014 and reuse or update them.",analogy:"A variable is a labeled jar on a shelf: the label is the name, and you can look inside or swap the contents.",code:"age = 17\nprice = 4.50\nname = \"Riya\"\nis_student = True\n\nprint(age, price, name, is_student)\nprint(type(age), type(price))",lines:["= assigns a value to a name.","age holds an int; price holds a float.","name holds a str (text in quotes).","is_student holds a bool: True or False.","type() shows what kind of value a variable holds."],mistakes:"Forgetting quotes around text (name = Riya instead of name = \"Riya\"), or mixing up = (assignment) with == (comparison).",fix:"Check that text values are quoted, and use == only when comparing, never when assigning.",exercise:"Create three variables: your age, your favorite number, and a bool for whether you like pizza. Print all three.",expected:"The values print in the order given, matching what you assigned."},
+  {section:1,title:"Naming variables well",plain:"Python variable names use lowercase words separated by underscores (snake_case), and should describe what the value is.",why:"Clear names make code easier to read later, by you and by anyone else.",analogy:"A labeled folder named \"2024_taxes\" is far more useful than one named \"folder1\".",code:"student_count = 28\naverage_score = 87.5\n\n# Less clear:\nx = 28\ny = 87.5",lines:["student_count and average_score describe their contents.","x and y work, but say nothing about what they hold.","Python is case-sensitive: Score and score are different names."],mistakes:"Starting a name with a number, using spaces in a name, or reusing a built-in name like list or print as a variable.",fix:"Use letters, digits, and underscores, starting with a letter; avoid overwriting built-in names.",exercise:"Rename two vaguely-named variables (a, b) to something that describes what they store.",expected:"The code still runs the same, but is easier to understand at a glance."},
+  {section:2,title:"Strings, f-strings, and string methods",plain:"A string is text. f-strings let you embed variables directly inside a string, and string methods let you transform text.",why:"Almost every program displays or processes text in some way.",analogy:"An f-string is a mail-merge template: write the sentence once, and it fills in the blanks for you.",code:"name = \"jordan\"\nscore = 91\n\ngreeting = f\"{name.title()} scored {score}%\"\nprint(greeting)\nprint(name.upper())\nprint(\"  trim me  \".strip())",lines:["f\"...\" lets {expressions} be inserted directly into the string.",".title() capitalizes each word.",".upper() converts text to uppercase.",".strip() removes leading/trailing whitespace."],mistakes:"Forgetting the f before the opening quote, so {name} prints literally instead of being filled in.",fix:"Double-check the f prefix whenever a string contains curly braces meant to hold a value.",exercise:"Build a sentence using an f-string that includes two different variables.",expected:"The printed sentence shows the actual values, not the variable names in braces."},
+  {section:3,title:"if / elif / else: making decisions",plain:"if/elif/else runs different code depending on which condition is true, checked from top to bottom.",why:"Programs need to react differently depending on the situation.",analogy:"A fork in the road with signs: follow the first sign whose condition matches, and ignore the rest.",code:"score = 72\n\nif score >= 90:\n    print(\"A\")\nelif score >= 70:\n    print(\"B\")\nelse:\n    print(\"C\")",lines:["Conditions are checked in order, top to bottom.","The first True condition's block runs, and the rest are skipped.","else catches everything that didn't match earlier conditions.","Indentation (4 spaces) marks what belongs inside each block."],mistakes:"Forgetting the colon at the end of if/elif/else, or inconsistent indentation.",fix:"Every if, elif, and else line ends with a colon, and the lines inside must be indented the same amount.",exercise:"Add a fourth grade band and test it with a few different score values.",expected:"Changing score to different values prints different letter grades."},
+  {section:3,title:"for and while loops",plain:"A for loop repeats once per item in a sequence. A while loop repeats as long as a condition stays true.",why:"Loops avoid repeating the same code by hand for every item or every repetition.",analogy:"for is handing a flyer to everyone in a line, one at a time. while is stirring a pot until the sauce thickens.",code:"for fruit in [\"apple\", \"pear\", \"fig\"]:\n    print(fruit)\n\ncount = 3\nwhile count > 0:\n    print(count)\n    count -= 1",lines:["for fruit in [...] runs the block once per item in the list.","while count > 0 repeats as long as that condition is True.","count -= 1 shortens for count = count - 1.","A while loop that never makes its condition False runs forever \u2014 watch for that."],mistakes:"Writing a while loop that never updates its condition, causing an infinite loop.",fix:"Make sure something inside the while loop eventually makes the condition False.",exercise:"Write a for loop that prints the numbers 1 through 5 using range().",expected:"Five lines print: 1, 2, 3, 4, 5."},
+  {section:4,title:"Lists: ordered, changeable collections",plain:"A list stores multiple values in order, and you can add, remove, or change items after creating it.",why:"Most real data comes as a collection, not a single value \u2014 a cart of items, a list of scores.",analogy:"A numbered to-do list: items keep their order, and you can add, cross off, or reorder them.",code:"groceries = [\"milk\", \"eggs\"]\ngroceries.append(\"bread\")\ngroceries[0] = \"oat milk\"\n\nprint(groceries)\nprint(len(groceries))\nprint(groceries[1])",lines:[".append() adds an item to the end.","groceries[0] = ... replaces the item at index 0 (the first item \u2014 indexes start at 0).","len() counts how many items are in the list.","groceries[1] accesses the second item by its index."],mistakes:"Expecting index 1 to mean the first item (it means the second \u2014 Python counts from 0).",fix:"Remember index 0 is the first item; a list of length 3 has valid indexes 0, 1, and 2.",exercise:"Start with an empty list, append three items, then print the list and its length.",expected:"The printed list shows all three items, and len() returns 3."},
+  {section:4,title:"Dictionaries: looking things up by key",plain:"A dictionary stores key-value pairs so you can look up a value quickly using its key instead of a position.",why:"Some data is naturally labeled, not ordered \u2014 a user's name, age, and email, for example.",analogy:"A phonebook: you look up a name (key) to get a number (value), not by position in the book.",code:"user = {\"name\": \"Amara\", \"age\": 22}\nuser[\"email\"] = \"amara@example.com\"\n\nprint(user[\"name\"])\nfor key, value in user.items():\n    print(key, \"->\", value)",lines:["user[\"email\"] = ... adds a new key-value pair.","user[\"name\"] looks up the value stored under that key.",".items() gives each key-value pair so a loop can go through all of them."],mistakes:"Looking up a key that doesn't exist, which raises a KeyError.",fix:"Check with if key in user: first, or use user.get(\"key\") which returns None instead of erroring.",exercise:"Create a dictionary for a book with keys title and author, then print both values.",expected:"Both the title and author print correctly from their keys."},
+  {section:4,title:"Tuples and sets",plain:"A tuple is an ordered collection that can't be changed after creation. A set is an unordered collection with no duplicates.",why:"Tuples are useful for fixed groupings (like coordinates); sets are useful for keeping only unique values.",analogy:"A tuple is a sealed envelope of coordinates \u2014 the contents don't move. A set is a guest list where every name appears only once, no matter how many times it was submitted.",code:"point = (3, 4)\nx, y = point\nprint(x, y)\n\ntags = {\"python\", \"python\", \"beginner\"}\nprint(tags)",lines:["(3, 4) creates a tuple with two values.","x, y = point unpacks the tuple into two variables.","{...} with no colons creates a set; duplicates are automatically dropped."],mistakes:"Trying to change a tuple's contents after creation (point[0] = 5 raises an error).",fix:"If you need to change values later, use a list instead of a tuple.",exercise:"Create a set from a list that has duplicate values, and print it to see duplicates removed.",expected:"The printed set contains each value only once."},
+  {section:5,title:"Writing your first function",plain:"A function is a named, reusable block of code. It can take inputs (parameters) and send back a result with return.",why:"Functions avoid repeating the same logic everywhere it's needed, and give a piece of logic a clear name.",analogy:"A vending machine: you put in inputs, it follows its internal steps, and hands back a specific output.",code:"def greet(name):\n    return f\"Hello, {name}!\"\n\nmessage = greet(\"Priya\")\nprint(message)\nprint(greet(\"Sam\"))",lines:["def starts a function definition; name is its parameter.","return sends a value back to wherever the function was called.","greet(\"Priya\") calls the function with \"Priya\" as the argument.","A function can be called as many times as needed, with different arguments."],mistakes:"Defining a function but forgetting to call it, or forgetting return (the function then returns None).",fix:"Check that the function is actually called, and that return is used whenever a result is needed.",exercise:"Write a function double(n) that returns n multiplied by 2, and call it with a few numbers.",expected:"double(4) returns 8, and double(10) returns 20."},
+  {section:5,title:"Default arguments, *args, and **kwargs",plain:"A default argument is used when the caller doesn't supply one. *args collects extra positional arguments; **kwargs collects extra keyword arguments.",why:"Real functions often need to handle an optional or flexible number of inputs.",analogy:"A default argument is like a coffee order that defaults to \"medium\" unless you ask for something else. *args is a catch-all basket that accepts any number of extra items.",code:"def greet(name, greeting=\"Hello\"):\n    print(f\"{greeting}, {name}!\")\n\ngreet(\"Lee\")\ngreet(\"Lee\", greeting=\"Hi\")\n\ndef total(*nums):\n    return sum(nums)\n\nprint(total(1, 2, 3, 4))",lines:["greeting=\"Hello\" is used only if the caller doesn't supply one.","greet(\"Lee\", greeting=\"Hi\") overrides the default.","*nums collects any number of positional arguments into a tuple."],mistakes:"Putting a default argument before a required one, which Python doesn't allow.",fix:"Required parameters come first; parameters with defaults come after them.",exercise:"Write a function that takes a name and an optional age with a default of \"unknown\", then call it both ways.",expected:"Calling it with just a name uses the default; supplying an age overrides it."},
+  {section:6,title:"Classes and objects",plain:"A class is a blueprint for creating objects that bundle data (attributes) and behavior (methods) together.",why:"Grouping related data and the actions that work on it keeps growing programs organized.",analogy:"A class is a cookie cutter; each object it creates is one cookie \u2014 same shape, its own specific details.",code:"class Dog:\n    def __init__(self, name):\n        self.name = name\n\n    def bark(self):\n        return f\"{self.name} says Woof!\"\n\nrex = Dog(\"Rex\")\nprint(rex.bark())",lines:["class Dog: defines a new blueprint.","__init__ runs automatically when a new Dog is created, setting up self.name.","self refers to the specific object a method was called on.","rex = Dog(\"Rex\") creates one actual Dog object from the blueprint."],mistakes:"Forgetting self as the first parameter of a method, or forgetting to pass required arguments to __init__.",fix:"Every instance method needs self first; check __init__'s parameters match what you pass when creating the object.",exercise:"Add a new method to Dog \u2014 for example, one that returns a different greeting.",expected:"Calling your new method on rex returns the text you defined."},
+  {section:6,title:"Inheritance: building on existing classes",plain:"Inheritance lets one class (a subclass) reuse and extend the attributes and methods of another (a parent class).",why:"It avoids rewriting shared behavior when several classes are variations on a theme.",analogy:"A child inherits traits from a parent, and can also develop traits of their own.",code:"class Animal:\n    def speak(self):\n        return \"...\"\n\nclass Cat(Animal):\n    def speak(self):\n        return \"Meow\"\n\nclass Fish(Animal):\n    pass\n\nprint(Cat().speak())\nprint(Fish().speak())",lines:["class Cat(Animal): means Cat inherits from Animal.","Cat overrides speak() with its own version.","Fish doesn't override speak(), so it uses Animal's version unchanged."],mistakes:"Expecting a subclass to automatically have different behavior without overriding the method.",fix:"Only methods you explicitly redefine in the subclass change; everything else is inherited as-is.",exercise:"Create a Dog(Animal) class that overrides speak() with its own sound.",expected:"Dog().speak() returns your custom text, while Fish().speak() still returns Animal's default."},
+  {section:7,title:"try / except: handling errors gracefully",plain:"try/except runs risky code in try, and if an error happens, the matching except block handles it instead of crashing the program.",why:"Real programs deal with things outside their control \u2014 bad input, missing files, network failures.",analogy:"A safety net under a trapeze artist: if something goes wrong, you land safely instead of crashing.",code:"def safe_divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        print(\"Can't divide by zero\")\n        return None\n\nprint(safe_divide(10, 2))\nprint(safe_divide(10, 0))",lines:["try: wraps the code that might fail.","except ZeroDivisionError: only catches that specific kind of error.","If no error occurs, the except block is simply skipped."],mistakes:"Catching every possible error with a bare except:, which can hide real bugs.",fix:"Catch the specific exception type you expect, so unrelated bugs still surface.",exercise:"Write a function that converts text to an int, catching ValueError if the text isn't a valid number.",expected:"Valid numbers convert correctly; invalid text is caught and handled instead of crashing."},
+  {section:8,title:"Importing modules & the standard library",plain:"A module is a file of pre-written Python code. import brings its functions and tools into your program.",why:"Python's standard library already solves many common problems \u2014 dates, randomness, file paths \u2014 so you don't have to.",analogy:"Importing a module is like checking a specialized tool out of a shared toolbox instead of building your own.",code:"import random\nimport math\n\nprint(random.randint(1, 6))\nprint(math.sqrt(16))\n\nfrom datetime import date\nprint(date.today())",lines:["import random brings in the whole random module, used as random.randint(...).","from datetime import date brings in just the date tool directly.","math.sqrt() computes a square root."],mistakes:"Calling randint() directly without the random. prefix after a plain import random.",fix:"Match how you imported something to how you call it: import random needs random.randint(), while from random import randint needs just randint().",exercise:"Use the random module to print a random choice from a list of three names.",expected:"Running the code multiple times prints a different name from the list."},
+  {section:8,title:"Where to go from here",plain:"At this point you can read and write straightforward Python. Growing further is less about new syntax and more about building bigger, more organized projects.",why:"Real projects need more than individual concepts \u2014 they need planning, testing, and good structure.",analogy:"A beginner builds a sturdy shed; a more experienced builder plans something that stays reliable as it grows larger.",code:"# Ideas to explore next:\n# - List/dict comprehensions for concise code\n# - Reading and writing files\n# - Virtual environments and pip (installing packages)\n# - Writing simple tests for your own functions\n# - Working with APIs and JSON data\n# - A small project that combines several lessons above\nprint(\"Pick one idea and build it!\")",lines:["A comprehension is a compact way to build a list or dict in one line.","A virtual environment keeps one project's installed packages separate from another's.","pip installs third-party packages other people have published.","A test checks that your code still behaves the way you expect."],mistakes:"Jumping to advanced tools before being comfortable with the basics covered in this curriculum.",fix:"Revisit any section above where an exercise felt difficult before moving on to new topics.",exercise:"Pick one small idea (a tip calculator, a word counter, a simple quiz) and build it using only what you've learned so far.",expected:"You have a short working program that combines variables, control flow, and at least one function."},
+  {section:9,title:"List and dictionary comprehensions",plain:"A comprehension creates a collection from another iterable in one readable expression. Start with a regular for loop, then shorten it when the transformation is simple.",why:"Comprehensions make common transformations concise while keeping the input and output easy to see.",analogy:"A sorting station: each item passes through a rule and only the chosen, transformed items land in the new basket.",code:"prices = [5, 12, 20]\nwith_tax = [round(price * 1.1, 2) for price in prices]\nlabels = {price: f\"${price}\" for price in prices}\nlarge = [price for price in prices if price >= 10]\nprint(with_tax)\nprint(labels)\nprint(large)",lines:["The expression goes first: round(price * 1.1, 2).","for price in prices says where each value comes from.","if price >= 10 is an optional filter.","Curly braces with key: value make a dictionary comprehension."],mistakes:"Packing a complicated multi-step algorithm into one hard-to-read line.",fix:"Use a regular loop when the logic needs several steps; a comprehension is best for a simple transform or filter.",exercise:"Make a list of the first ten numbers' squares that are also even, then make a dict mapping each number to its square.",expected:"The list includes only even squares, and each dictionary key points to its square."},
+  {section:9,title:"Reading and writing files",plain:"Programs can read text from files and write results back. pathlib gives you a cross-platform way to work with file paths.",why:"Files let a program keep information after it closes, such as notes, settings, or results.",analogy:"Reading a file is opening a notebook; writing is adding a page. A with block closes it carefully when you're done.",code:"from pathlib import Path\n\nnotes = Path(\"notes.txt\")\nnotes.write_text(\"Learn Python\\nPractice daily\\n\", encoding=\"utf-8\")\ntext = notes.read_text(encoding=\"utf-8\")\nprint(text)",lines:["Path(\"notes.txt\") describes a file in the current working folder.","write_text() creates or replaces the file contents.","read_text() loads the saved contents as a string.","The encoding makes the text format explicit."],mistakes:"Assuming a relative filename points to the same folder in every program or environment.",fix:"Print Path.cwd() to see the current folder; use a clear project folder and be careful not to overwrite files you need.",exercise:"Write a short shopping list to shopping.txt, then read and print it.",expected:"The text you wrote is printed back from the file."},
+  {section:9,title:"Virtual environments and pip",plain:"pip installs Python packages. A virtual environment gives one project its own package area so dependencies from different projects do not collide.",why:"Projects may need different package versions. Isolating them makes installs predictable and easier to reproduce.",analogy:"Each project gets its own toolbox: adding a tool to one box doesn't rearrange another project's tools.",code:"# Run these commands in Windows PowerShell, in your project folder:\npy -m venv .venv\n.venv\\Scripts\\Activate.ps1\npython -m pip install requests\npython -m pip show requests\n\n# In Python code, use the package:\nimport requests\nprint(requests.__version__)\n\n# When finished:\ndeactivate",lines:["py -m venv .venv creates an isolated environment in .venv.","Activate.ps1 makes the environment's python and pip the ones this terminal uses.","python -m pip install requests installs a package into that active environment.","Use python -m pip so pip belongs to the Python interpreter you intend.","This browser playground cannot install packages on your PC; run setup commands in PowerShell."],mistakes:"Installing globally by accident, or seeing that pip installed a package but Python still says ModuleNotFoundError.",fix:"Activate the project's .venv and install with python -m pip from that same terminal. If PowerShell blocks activation, use the official Python/PowerShell guidance rather than changing system policy blindly.",exercise:"On your PC, create a folder named hello-python, make and activate a virtual environment, then install requests and check it with python -m pip show requests.",expected:"The terminal shows the active environment and package details; requests imports in that environment."},
+  {section:9,title:"Node.js and npm: what are they for?",plain:"Node.js runs JavaScript programs outside a web browser. npm is Node's package manager, used to install JavaScript libraries and project tools.",why:"Many websites and developer tools use JavaScript packages. npm install reads a project's package.json and installs the dependencies it lists.",analogy:"Node.js is the engine that runs JavaScript on your computer; npm is the delivery service for add-on tools.",code:"# After installing Node.js, check in PowerShell:\nnode --version\nnpm --version\n\n# In a JavaScript project folder:\nnpm install\nnpm run",lines:["node --version checks whether Node.js is available in this terminal.","npm --version checks the package manager that comes with Node.js.","npm install usually reads package.json and installs project dependencies.","npm run lists available scripts; run one by its listed name, such as npm run dev.","Python packages use pip; JavaScript packages use npm. They serve similar roles in different ecosystems."],mistakes:"Running npm install in the wrong folder or expecting it to install Python packages.",fix:"Change into the folder containing package.json first; use pip for Python packages and npm for JavaScript packages.",exercise:"Install Node.js using its official installer, open a fresh PowerShell window, and check node --version and npm --version.",expected:"Both commands print version numbers, confirming the terminal can find the tools."},
+  {section:9,title:"Git and GitHub: get a project safely",plain:"Git records changes to files on your computer. GitHub hosts Git repositories online so people can share and collaborate on projects. A repository is a project's tracked files and history.",why:"GitHub projects often include setup instructions and dependency lists. Learning to inspect those first helps you install the right things and understand what will run.",analogy:"Git is a save-history system; GitHub is a shared bookshelf where repositories can be stored and discovered.",code:"# Install Git, then in PowerShell go to a folder for projects:\ncd $HOME\\Documents\ngit clone https://github.com/OWNER/REPO.git\ncd REPO\n\n# Read the project's README first. Then follow its setup instructions.\n# Python projects often use: python -m venv .venv\n# JavaScript projects often use: npm install",lines:["Install Git from its official website, then open a new terminal and check git --version.","Find a project's GitHub page and read README.md before running commands.","Replace OWNER/REPO with the repository owner's name and project name.","git clone downloads a copy including its Git history; cd enters the downloaded folder.","Follow the project's own setup steps. Different projects require different commands."],mistakes:"Copying a random command without checking which project folder it affects or what it will run.",fix:"Read the README, inspect package/dependency files, and understand a command before running it. Be especially cautious with commands that download and immediately execute scripts or ask for administrator access.",exercise:"Choose a small, reputable GitHub project with a clear README. Identify its language, setup instructions, and files that list dependencies before installing anything.",expected:"You can explain what the project needs and which documented command would install its dependencies."},
+  {section:9,title:"Your first local Python project (Windows)",plain:"A local project is a folder on your PC containing your code and any files it uses. PowerShell is a place to type commands that create folders, run Python, and install packages.",why:"The browser playground is useful for quick experiments, while a local project can use your computer's files, installed tools, and packages.",analogy:"The playground is a practice whiteboard; a local project is your own desk with a notebook, tools, and files you can keep.",code:"# 1. Install Python from python.org, then open PowerShell\n# 2. Create and enter a project folder\nmkdir hello-python\ncd hello-python\n# 3. Create and activate its virtual environment\npy -m venv .venv\n.venv\\Scripts\\Activate.ps1\n# 4. Create a Python file (for example, main.py) in this folder\n# 5. Run it\npython main.py\n# 6. Install a package into this environment, if the project needs one\npython -m pip install requests\n# 7. When finished\ndeactivate",lines:["Install Python from its official source and select the option that adds Python to PATH if offered.","Open a new PowerShell window after installing so it can find the new command.","mkdir creates a folder; cd moves into it.","The prompt usually shows (.venv) after activation.","Create main.py with a text editor and put Python code in it; PowerShell commands are not Python source code.","Run Python files with python filename.py, and install packages only when the project calls for them."],mistakes:"Typing Python code directly as PowerShell commands, or running commands from a different folder than the project.",fix:"Use a code editor for .py files, use PowerShell for terminal commands, and check your current folder before creating or running files.",exercise:"Follow the steps to make main.py print a greeting, then run it. Next create a virtual environment and install a small package only if you want to practice pip.",expected:"A greeting prints in PowerShell, and you can tell which folder and environment your commands are using."},
+  {section:9,title:"Write simple tests for your functions",plain:"A test calls your function with known inputs and checks that the returned result matches what you expect.",why:"Tests catch mistakes after changes and let you check several cases quickly.",analogy:"A checklist for a machine: feed it known examples and confirm each result before trusting it.",code:"def add_tax(price, rate):\n    return round(price * (1 + rate), 2)\n\nassert add_tax(10, 0.1) == 11.0\nassert add_tax(0, 0.1) == 0.0\nprint(\"All checks passed\")",lines:["assert condition stops the program with AssertionError if the condition is false.","The first assertion checks a normal price.","The second checks a boundary case: zero.","A message after the assertions runs only if all passed."],mistakes:"Testing only one typical example and missing empty, zero, or unusual inputs.",fix:"Add a normal case, a boundary case, and an invalid-input case when relevant.",exercise:"Write a function that converts Celsius to Fahrenheit and assert the freezing and boiling points.",expected:"Both checks pass and the completion message prints."},
+  {section:9,title:"JSON and APIs",plain:"JSON is a text format for structured data. APIs let programs request or send data to another service; many web APIs return JSON.",why:"Reading API responses is a common way to connect an app to current information, but network access and API rules depend on the service.",analogy:"JSON is a clearly labeled shipping form; an API is a service counter where you request information in a defined way.",code:"import json\n\nresponse_text = '{\"name\": \"Ada\", \"skills\": [\"Python\", \"math\"]}'\ndata = json.loads(response_text)\nprint(data[\"name\"])\nprint(data[\"skills\"])\n\nformatted = json.dumps(data, indent=2)\nprint(formatted)",lines:["json.loads() parses JSON text into Python dictionaries, lists, strings, numbers, and booleans.","Use dictionary keys to read named fields.","json.dumps() converts Python data back to JSON text.","A real API request also needs a URL and may require credentials, rate-limit care, and permission.","The browser playground may not reach every API; try the JSON example here and API calls in a local project."],mistakes:"Treating API data as if every key is always present, or exposing a private API key in code shared publicly.",fix:"Check response status and data shape, handle missing keys, and keep secrets out of source files and GitHub.",exercise:"Change the sample JSON to add a city field and a list of favorite numbers, then parse and print them.",expected:"Python prints the city and number list from the parsed dictionary."},
+  {section:9,title:"Capstone: a tiny reading tracker",plain:"Combine functions, lists and dictionaries, JSON, files, and tests in a small program that records books you want to read.",why:"A small complete project helps connect individual lessons into a workflow you can extend later.",analogy:"You're building a pocket notebook with labeled entries that can be saved and opened again.",code:"import json\nfrom pathlib import Path\n\nFILE = Path(\"books.json\")\n\ndef load_books():\n    if FILE.exists():\n        return json.loads(FILE.read_text(encoding=\"utf-8\"))\n    return []\n\ndef add_book(books, title):\n    books.append({\"title\": title, \"read\": False})\n    return books\n\nbooks = add_book(load_books(), \"The Pragmatic Programmer\")\nFILE.write_text(json.dumps(books, indent=2), encoding=\"utf-8\")\nassert books[0][\"read\"] is False\nprint(FILE.read_text(encoding=\"utf-8\"))",lines:["load_books reads saved JSON, or returns an empty list for a first run.","add_book changes the list and returns it.","write_text saves the updated collection so it survives after the program closes.","The assertion is a simple check of the new entry.","This playground has a temporary file system; run the project locally to keep books.json on your PC."],mistakes:"Overwriting existing data without checking, or assuming the file is already present the first time.",fix:"Handle the first-run case, keep a backup while experimenting, and add validation before saving user input.",exercise:"Add a function to mark a book read, prevent duplicate titles, and add a test for each behavior. Then run it locally in a virtual environment.",expected:"You can add and update book entries, save them as JSON, and verify the behavior with checks."}
+];
+
+let learnSection = 0;
+
+function getProgress(){ try { return JSON.parse(localStorage.getItem("pyStudioProgress") || "[]"); } catch { return []; } }
+function setProgress(arr){ localStorage.setItem("pyStudioProgress", JSON.stringify(arr)); }
+
+function renderLearnSidebar(){
+  const done = getProgress();
+  const secHtml = CURRICULUM_SECTIONS.map((s, i) => {
+    const secLessons = LESSONS.map((l, li) => ({ ...l, li })).filter(l => l.section === i);
+    const allDone = secLessons.length > 0 && secLessons.every(l => done.includes(l.li));
+    return `<button class="sec-btn${i === learnSection ? " active" : ""}" data-sec="${i}"><span class="sec-num">${String(i + 1).padStart(2, "0")}</span><span>${esc(s[0])}</span>${allDone ? '<span class="sec-check">✓</span>' : ""}</button>`;
+  }).join("");
+  const pct = Math.round(done.length / LESSONS.length * 100);
+  $("#learnSidebar").innerHTML = `<h4>Curriculum</h4>${secHtml}<div class="learn-progress"><strong>${pct}%</strong> <span class="muted" style="font-size:11px">${done.length} / ${LESSONS.length} lessons</span><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
+  $$("#learnSidebar .sec-btn").forEach(b => b.onclick = () => { learnSection = +b.dataset.sec; renderLearn(); });
+}
+
+function lessonCard(l, i){
+  const done = getProgress().includes(i);
+  return `<article class="lesson">
+    <div class="lesson-head"><h3>${esc(l.title)}</h3></div>
+    <div class="lesson-body">
+      <h4>What is it?</h4><p>${esc(l.plain)}</p>
+      <h4>Why it matters</h4><p>${esc(l.why)}</p>
+      <div class="analogy"><strong>Everyday analogy:</strong> ${esc(l.analogy)}</div>
+      <h4>Example</h4><pre>${esc(l.code)}</pre>
+      <h4>Line by line</h4><ul>${l.lines.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <h4>Common mistake</h4><p>${esc(l.mistakes)}</p>
+      <h4>How to fix it</h4><p>${esc(l.fix)}</p>
+      <h4>Try it yourself</h4><p>${esc(l.exercise)}</p>
+      <div class="analogy"><strong>Expected result:</strong> ${esc(l.expected)}</div>
+      <div class="lesson-actions">
+        <button class="btn primary" data-practice="${i}">Practice in Playground ↗</button>
+        <label><input type="checkbox" data-done="${i}" ${done ? "checked" : ""}> Mark complete</label>
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderLearn(){
+  const s = CURRICULUM_SECTIONS[learnSection];
+  const ls = LESSONS.map((l, i) => ({ ...l, i })).filter(l => l.section === learnSection);
+  $("#learnMain").innerHTML = `<div class="learn-eyebrow">SECTION ${String(learnSection + 1).padStart(2, "0")} / ${CURRICULUM_SECTIONS.length}</div><h1>${esc(s[0])}</h1><p class="muted">${esc(s[1])}</p>${ls.map(l => lessonCard(l, l.i)).join("")}`;
+  $$("#learnMain [data-practice]").forEach(b => b.onclick = () => {
+    const l = LESSONS[+b.dataset.practice];
+    $("#code").value = l.code;
+    $$(".tab").forEach(x => x.classList.toggle("active", x.dataset.view === "play"));
+    $$(".view").forEach(v => v.classList.toggle("active", v.id === "playView"));
+  });
+  $$("#learnMain [data-done]").forEach(cb => cb.onchange = () => {
+    const i = +cb.dataset.done;
+    let done = getProgress();
+    done = cb.checked ? [...new Set([...done, i])] : done.filter(x => x !== i);
+    setProgress(done);
+    renderLearnSidebar();
+  });
+  renderLearnSidebar();
+  $("#learnMain").scrollTop = 0;
+}
+
+renderLearn();
+
+/* ---------- PLAYGROUND ---------- */
+const EXAMPLES = {
+  "Hello, world": "print(\"Hello, world!\")",
+  "Loop and sum": "total = 0\nfor n in range(1, 11):\n    total += n\nprint(f\"Sum 1..10 = {total}\")",
+  "List comprehension": "nums = list(range(10))\nevens = [n for n in nums if n % 2 == 0]\nprint(evens)",
+  "Function + class": "class Rectangle:\n    def __init__(self, w, h):\n        self.w, self.h = w, h\n    def area(self):\n        return self.w * self.h\n\ndef describe(shape):\n    return f\"Area: {shape.area()}\"\n\nr = Rectangle(4, 5)\nprint(describe(r))",
+  "Error handling": "def safe_divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return None\n\nprint(safe_divide(10, 2))\nprint(safe_divide(10, 0))",
+  "Working with dicts": "inventory = {\"apples\": 4, \"pears\": 2}\ninventory[\"figs\"] = 6\nfor item, qty in inventory.items():\n    print(f\"{item}: {qty}\")"
+};
+const STARTER = EXAMPLES["Hello, world"] + "\n\n# Try editing this code, then press Run.\nfor i in range(5):\n    print(\"count:\", i)";
+
+$("#code").value = STARTER;
+$("#exampleSelect").innerHTML = '<option value="">Load example…</option>' +
+  Object.keys(EXAMPLES).map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join("");
+$("#exampleSelect").onchange = e => {
+  if (e.target.value) { $("#code").value = EXAMPLES[e.target.value]; e.target.value = ""; }
+};
+
+const SNIPPETS = {
+  "for loop": "for item in items:\n    print(item)",
+  "list comp": "[x for x in range(10) if x % 2 == 0]",
+  "try/except": "try:\n    pass\nexcept Exception as e:\n    print(e)",
+  "def function": "def my_function(arg):\n    return arg",
+  "class": "class MyClass:\n    def __init__(self):\n        pass",
+  "f-string": "f\"{value} items\""
+};
+$("#snippetRow").innerHTML = Object.entries(SNIPPETS).map(([label, code]) =>
+  `<button class="btn" data-snip="${esc(code)}">${esc(label)}</button>`
+).join("");
+$("#snippetRow").addEventListener("click", e => {
+  const b = e.target.closest("[data-snip]");
+  if (!b) return;
+  const ta = $("#code"), v = ta.value, s = ta.selectionStart, en = ta.selectionEnd;
+  ta.value = v.slice(0, s) + b.dataset.snip + v.slice(en);
+  ta.focus();
+});
+
+function logOut(text, cls){
+  const out = $("#out");
+  if (out.dataset.empty) { out.textContent = ""; delete out.dataset.empty; }
+  const span = document.createElement("div");
+  if (cls) span.className = cls;
+  span.textContent = text;
+  out.appendChild(span);
+  out.scrollTop = out.scrollHeight;
+}
+function clearOut(){
+  const out = $("#out");
+  out.textContent = "";
+}
+
+function explainPythonError(err, code){
+  const message = String(err.message || err);
+  const match = message.match(/line (\d+)/i);
+  const line = match ? Number(match[1]) : null;
+  const typeMatch = message.match(/(?:^|\n)([A-Za-z]+Error|SyntaxError|IndentationError|TabError|NameError|TypeError|ValueError|KeyError|IndexError|ZeroDivisionError|FileNotFoundError|ModuleNotFoundError):/);
+  const type = err.name && err.name !== "PythonError" ? err.name : (typeMatch ? typeMatch[1] : "Python error");
+  const firstLine = message.split("\n").find(x => /(?:Error|Exception):/.test(x)) || message.split("\n").filter(Boolean).slice(-1)[0] || message;
+  let hint = "Read the error from the end upward. Check the named line and compare it with the lines just above it.";
+  if (/SyntaxError|IndentationError|TabError/.test(type) || /SyntaxError|IndentationError|TabError/.test(message)) hint = "Python couldn't understand the code's structure. Check the line for a missing colon, quote, parenthesis, or inconsistent indentation.";
+  else if (/NameError/.test(type) || /NameError/.test(message)) hint = "This name hasn't been defined yet, or its spelling/capitalization doesn't match. Check where you created it and whether that line ran first.";
+  else if (/TypeError/.test(type) || /TypeError/.test(message)) hint = "An operation got a value of an unexpected kind. Check the types of the values and convert them if needed, for example int(text).";
+  else if (/ValueError/.test(type) || /ValueError/.test(message)) hint = "The value has the right general type but an unusable format or range. Check the input before converting or processing it.";
+  else if (/KeyError/.test(type) || /KeyError/.test(message)) hint = "That dictionary key isn't present. Check its spelling, use key in dictionary, or try dictionary.get(key).";
+  else if (/IndexError/.test(type) || /IndexError/.test(message)) hint = "That list or string position is outside the available items. Remember indexes start at 0; check the collection's length.";
+  else if (/ZeroDivisionError/.test(type) || /ZeroDivisionError/.test(message)) hint = "A value was divided by zero. Check the denominator before dividing.";
+  else if (/FileNotFoundError/.test(type) || /FileNotFoundError/.test(message)) hint = "Python couldn't find that file at the path it checked. Verify the filename and current working folder; create the file or use the correct path.";
+  else if (/ModuleNotFoundError|ImportError/.test(type) || /ModuleNotFoundError|ImportError/.test(message)) hint = "Python couldn't import that module. It may be misspelled, or a third-party package may not be installed in this environment. The browser playground cannot install packages on your PC.";
+  if(line){
+    const lines = code.split("\n");
+    const context = lines.slice(Math.max(0,line-2), Math.min(lines.length,line+1)).map((text,i)=>`${Math.max(1,line-1)+i}: ${text}`).join("\n");
+    return {type, message:firstLine, detail:`Near line ${line}:\n${context}`, hint};
+  }
+  return {type, message:firstLine, detail:message, hint};
+}
+
+let pyodideReady = null;
+async function initPyodide(){
+  try {
+    const pyodide = await loadPyodide();
+    pyodide.setStdout({ batched: msg => logOut(msg) });
+    pyodide.setStderr({ batched: msg => logOut(msg, "err") });
+    $("#pyDot").classList.add("ready");
+    $("#pyStatusText").textContent = "Python ready";
+    $("#runBtn").disabled = false;
+    return pyodide;
+  } catch (err) {
+    $("#pyStatusText").textContent = "Failed to load Python";
+    logOut("Could not load the Python runtime: " + err.message, "err");
+    throw err;
+  }
+}
+pyodideReady = initPyodide();
+
+async function runCode(){
+  const code = $("#code").value;
+  clearOut();
+  $("#runBtn").disabled = true;
+  const btnLabel = $("#runBtn").textContent;
+  $("#runBtn").textContent = "Running…";
+  try {
+    const pyodide = await pyodideReady;
+    await pyodide.runPythonAsync(code);
+    logOut("— finished —", "ok");
+  } catch (err) {
+    const explained = explainPythonError(err, code);
+    logOut(`${explained.type}: ${explained.message}`, "err");
+    logOut(explained.detail, "err");
+    logOut(`Hint: ${explained.hint}`, "hint");
+  } finally {
+    $("#runBtn").disabled = false;
+    $("#runBtn").textContent = btnLabel;
+  }
+}
+$("#runBtn").onclick = runCode;
+$("#clearOutBtn").onclick = () => { clearOut(); $("#out").textContent = "Output cleared."; $("#out").dataset.empty = "1"; };
+$("#resetBtn").onclick = () => { if (confirm("Reset the editor to the starter example?")) $("#code").value = STARTER; };
+$("#code").addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runCode(); }
+  if (e.key === "Tab") { e.preventDefault(); const s = e.target.selectionStart, en = e.target.selectionEnd;
+    e.target.setRangeText("    ", s, en, "end"); }
+});
+
+/* ---------- SAVE / LOAD (localStorage) ---------- */
+function getProjects(){ try { return JSON.parse(localStorage.getItem("pyStudioProjects") || "{}"); } catch { return {}; } }
+function refreshLoadList(){
+  const names = Object.keys(getProjects());
+  $("#loadSelect").innerHTML = '<option value="">Load saved…</option>' +
+    names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+}
+$("#saveBtn").onclick = () => {
+  const name = prompt("Save as (name this snippet):", "My snippet");
+  if (!name) return;
+  const p = getProjects();
+  p[name] = $("#code").value;
+  localStorage.setItem("pyStudioProjects", JSON.stringify(p));
+  refreshLoadList();
+};
+$("#loadSelect").onchange = e => {
+  const p = getProjects();
+  if (e.target.value && p[e.target.value] !== undefined) $("#code").value = p[e.target.value];
+  e.target.value = "";
+};
+refreshLoadList();
+</script>
+</body>
+</html>
